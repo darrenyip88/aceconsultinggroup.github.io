@@ -28,7 +28,7 @@
 --t-h2:clamp(34px,4.6vw,64px);
 --t-h1:clamp(42px,7vw,96px)}
 html{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
-body{margin:0;font:400 var(--t-body)/1.65 var(--sans)}
+body{margin:0;font:400 var(--t-body)/1.65 var(--text)}   /* body text = the menu bar font (DM Sans). Buttons, tags and labels still set --sans themselves */
 h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;text-wrap:balance}
 h1 em,h2 em,h3 em{font-style:italic;font-weight:inherit;padding-right:.04em}   /* one italic phrase per headline: the real Newsreader italic is loaded, never a faked slant */
 h1{font-size:var(--t-h1);line-height:1.02;letter-spacing:-.025em}
@@ -44,7 +44,7 @@ p{margin:0;text-wrap:pretty;font-family:var(--text);font-weight:400;letter-spaci
 --ink:#eaf0f7;
 --muted:#adbccc;
 --navy:#14385f;
---band:#1d4a7a;
+--band:#1e3144;   /* Wealthsimple's opening blue (measured behind their nav on load) */
 --navy-2:#2a6099;
 --cyan:#4cc6f2;
 --tint:#152c48;
@@ -91,29 +91,37 @@ main>section+section{position:relative;z-index:1;border-radius:var(--r-xl) var(-
 .head.one{margin-bottom:clamp(24px,4vw,48px)}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
 
-/* header: a floating pill over the page */
-.top{position:fixed;z-index:20;top:14px;left:var(--gutter);right:var(--gutter);max-width:var(--max);margin-inline:auto;border-radius:14px;
-  background:rgba(11,26,45,.62);border:1px solid rgba(234,240,247,.12);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
-  transition:background .3s,border-color .3s;view-transition-name:site-header}
-.top.scrolled{background:rgba(11,26,45,.9);border-color:var(--line)}
-.top .wrap{display:flex;align-items:center;gap:16px;padding:6px 6px 6px 22px;max-width:none}
+/* header: shape and type copied from wealthsimple.com's bar (measured at 1440px), colours stay ACE.
+   bar 60px tall, inset 16px from top and sides, 12px corners, soft shadow, 8px 16px padding; links left, CTA pill right;
+   links 14px/500 in their font (The Future); 15px here in DM Sans because its letters measure ~1px shorter (11px vs 12px), letter-spacing .07px, padding 6px 12px, 12px corners, no gaps, hover tint 10%, colour fade .1s ease-in.
+   Wealthsimple's font is "The Future" (paid), DM Sans is the closest free match (see fonts/README.md) */
+.top{position:fixed;z-index:20;top:16px;left:16px;right:16px;max-width:1408px;margin-inline:auto;border-radius:12px;
+  /* liquid glass: thin tint + sheen, heavy blur and colour boost, bright rim light on the edges, soft drop shadow.
+     Pure CSS so it works in Safari, Chrome and Firefox (real refraction would need an SVG backdrop filter, Chromium only) */
+  background:linear-gradient(135deg,rgba(255,255,255,.16) 0,rgba(255,255,255,.04) 45%,rgba(255,255,255,.1) 100%),rgba(20,56,95,.62);   /* ACE navy (#14385f) as the glass tint */
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 0 18px rgba(255,255,255,.06),0 8px 32px rgba(3,10,20,.28);
+  -webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.06);backdrop-filter:blur(22px) saturate(190%) brightness(1.06);
+  view-transition-name:site-header}
+/* no .scrolled override: the glass looks the same the whole way down, like Wealthsimple's bar, which never changes on scroll */
+.top .wrap{display:flex;align-items:center;gap:16px;padding:8px 16px;max-width:none;min-height:60px}
 .top,.top .btn,.top .menu{font-family:var(--text)}
 .brand{display:block;line-height:0}
-.brand img{height:28px;width:auto}
+.brand img{height:44px;width:auto}   /* Wealthsimple's logo slot is 44px tall; the old 28px looked small next to it */
 .lg-n{display:none}
-.nav{display:flex;gap:2px;margin-left:auto;align-items:center}
-.nav a{color:var(--ink);text-decoration:none;font-weight:500;padding:8px 14px;border-radius:8px;transition:background .2s,color .2s}
-.nav a:hover{background:rgba(234,240,247,.08)}
+.nav{display:flex;gap:0;flex:1;align-items:center}
+.nav a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:500;line-height:1.4;letter-spacing:.07px;padding:6px 12px;border-radius:12px;transition:color .1s ease-in,background .1s ease-in}
+.nav a:hover{background:rgba(234,240,247,.1)}
 .nav a[aria-current]{color:var(--cyan);background:rgba(76,198,242,.1)}
-.nav .btn{margin-left:8px;min-height:40px;padding:0 20px;color:#fff;border-radius:10px}
-.menu{display:none;margin-left:auto;min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:500 var(--t-body)/1 var(--sans);padding:0 20px;cursor:pointer;transition:background .2s}
-.menu:hover{background:rgba(234,240,247,.08)}
+.nav .btn{margin-left:auto;min-height:44px;padding:0 16px;font-size:15px;font-weight:500;letter-spacing:.07px;color:#fff;border-radius:1600px}
+.menu{display:none;margin-left:auto;min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:1600px;background:transparent;color:var(--ink);font:500 15px/1.4 var(--text);letter-spacing:.07px;padding:0 16px;cursor:pointer;transition:background .1s ease-in}
+.menu:hover{background:rgba(234,240,247,.1)}
 @media(max-width:940px){
 .menu{display:block}
-.nav{position:absolute;top:calc(100% + 10px);left:0;right:0;flex-direction:column;align-items:stretch;gap:2px;padding:12px;border-radius:var(--r-lg);background:rgba(11,26,45,.97);border:1px solid var(--line);
+.nav{position:absolute;top:calc(100% + 8px);left:0;right:0;flex:none;flex-direction:column;align-items:stretch;gap:0;padding:8px;border-radius:12px;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(20,56,95,.94);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.14),0 8px 32px rgba(3,10,20,.28);   /* no blur of its own: it sits inside the blurred bar */
+
   visibility:hidden;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .35s var(--ease),visibility 0s .35s}
 .nav.open{visibility:visible;opacity:1;transform:none;transition-delay:0s}
-.nav a{padding:15px 18px;font-size:19px}
+.nav a{padding:12px;font-size:16px}
 .nav .btn{margin:8px 0 0;justify-content:center}}
 
 /* hero (home): photo fills the first screen, the page slides over it */
@@ -125,7 +133,7 @@ main>section+section{position:relative;z-index:1;border-radius:var(--r-xl) var(-
 .hero .lead{margin-top:20px;max-width:58ch;color:#d3deea}
 .hero .btns{margin-top:28px}
 .fig-tile{position:absolute;right:max(var(--gutter),calc((100% - var(--max)) / 2));bottom:calc(clamp(40px,7vh,72px) + var(--r-xl));max-width:240px;padding:22px 26px;border-radius:var(--r-lg);color:#fff;
-  background:rgba(29,74,122,.55);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  background:rgba(30,49,68,.55);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .fig-tile b{display:block;font-size:clamp(48px,5vw,68px);font-weight:400;line-height:1;letter-spacing:-.03em}
 .fig-tile span{display:block;margin-top:8px;font-size:var(--t-small);color:var(--soft)}
 @media(min-width:900px) and (max-height:820px){.hero .bg{top:-110px;height:calc(100% + 110px)}}
@@ -509,7 +517,7 @@ body:has(.article)::before{content:"";position:fixed;z-index:30;top:0;left:0;rig
 .scrolly{background:var(--band)}
 .sc-card{position:relative;isolation:isolate;color:#fff;padding:clamp(56px,8vw,110px) var(--gutter) calc(clamp(56px,8vw,110px) + var(--r-xl))}
 .sc-card .sc-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.32;background:none}
-.sc-card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(29,74,122,.6),rgba(29,74,122,.96))}
+.sc-card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(30,49,68,.6),rgba(30,49,68,.96))}
 .sc-body{position:relative;background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0;margin-top:calc(var(--r-xl)*-1);padding:clamp(72px,10vw,150px) var(--gutter)}
 .sc-swoosh,.sc-sent{display:none}
 
