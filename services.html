@@ -7,6 +7,7 @@
 <meta name="description" content="Strategy, market research and operational advisory for start-ups, with case studies from past ACE engagements.">
 <script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.__aceMotion)document.documentElement.classList.remove("js")},3000)</script>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/services.css">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -14,22 +15,23 @@
 <body data-page="services">
 <header class="top" id="top"></header>
 <main>
-<section class="band intro">
-  <div class="wrap">
-    <div class="stack-sm"><h1 data-split>Consulting built for <em>early-stage companies</em></h1></div>
-    <p class="lead" data-reveal>Over <span data-years>17</span> years we've worked with <span data-clients>100+</span> start-ups, student organizations and non-profits, in fields from biotechnology to virtual reality to venture capital. Every engagement is pro bono.</p>
+<section class="svcstage" id="svcstage" data-stage>
+  <div class="ss-stage">
+    <svg class="ss-ribbon" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true"><path d="M-60 800C260 690 470 900 760 730S1200 420 1500 470" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+    <div class="ss-hero">
+      <h1 data-split>Consulting built for <em>early-stage companies</em></h1>
+      <p class="lead" data-reveal>Over <span data-years>17</span> years we've worked with <span data-clients>100+</span> start-ups, student organizations and non-profits, in fields from biotechnology to virtual reality to venture capital. Every engagement is pro bono.</p>
+    </div>
+    <figure class="ss-card"><img src="img/team-group.webp" alt="The ACE Consulting Group team, Fall 2026" width="1800" height="1200" fetchpriority="high"></figure>
+    <div class="wrap"><div class="svc" id="services"></div></div>
   </div>
 </section>
 
-<section class="band flush">
-  <div class="wrap"><div class="svc" id="services"></div></div>
-</section>
-
-<section class="band tint" id="cases">
-  <div class="wrap">
+<section class="band tint" id="cases" data-stage>
+  <div class="cs-stage"><div class="wrap">
     <div class="head"><h2 data-split>Case <em>studies</em></h2><p class="lead" data-reveal>A selection of past engagements. Client names are withheld and details are edited for confidentiality.</p></div>
-    <div class="cases" id="caseList" data-carousel></div>
-  </div>
+    <div class="casefile" id="caseList"></div>
+  </div></div>
 </section>
 
 <section class="band">

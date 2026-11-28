@@ -113,12 +113,11 @@ if (teamEl) {
   const groups = [["md", "Managing Directors", "Advise on every engagement, lead the team, support our project managers and create professional development opportunities for members.", "n3"],
     ["director", "Directors", "Lead client engagements: managing projects, handling client communication and mentoring Associates.", "n2"],
     ["associate", "Associates", "Conduct market research and growth analysis, build core deliverables and case studies, and present final recommendations to clients.", ""]];
-  teamEl.innerHTML = groups.map(([g, title, desc, cols]) => {
+  teamEl.innerHTML = groups.map(([g, title, desc]) => {
     const ppl = TEAM.filter(p => p.group === g); if (!ppl.length) return "";
-    return `<section class="group" id="${g}"><div class="ghead"><h2 data-split>${title}</h2><p data-reveal>${desc}</p></div><div class="people ${cols}">${ppl.map(p => `
-      <article class="person"><figure><img src="img/team/${esc(p.photo.includes(".") ? p.photo : p.photo + ".webp")}" alt="${esc(p.name)}" loading="lazy" width="560" height="700"></figure>
-      <div class="row"><div><h3>${esc(p.name)}</h3><p class="role">${roleName[g]}</p></div>
-      ${p.linkedin ? `<a class="li" href="${esc(p.linkedin)}" aria-label="${esc(p.name)} on LinkedIn">${ICON.linkedin}</a>` : ""}</div>
+    return `<section class="group" id="${g}"><div class="ghead"><h2 data-split>${title}</h2><p data-reveal>${desc}</p></div><div class="people" style="--n:${ppl.length > 5 ? 4 : ppl.length};--c:${ppl.length > 5 ? Math.ceil(ppl.length / 2) : ppl.length}">${ppl.map(p => `
+      <article class="person"><figure><img src="img/team/${esc(p.photo.includes(".") ? p.photo : p.photo + ".webp")}" alt="${esc(p.name)}" loading="lazy" width="560" height="700">${p.linkedin ? `<a class="li" href="${esc(p.linkedin)}" aria-label="${esc(p.name)} on LinkedIn">${ICON.linkedin}</a>` : ""}</figure>
+      <div class="row"><div><h3>${esc(p.name)}</h3><p class="role">${roleName[g]}</p></div></div>
       ${p.program || p.year ? `<p class="tl">${esc([p.program, p.year].filter(Boolean).join(", "))}</p>` : ""}</article>`).join("")}</div></section>`;
   }).join("");
 }
@@ -130,8 +129,22 @@ if (svcEl) svcEl.innerHTML = SERVICES.map((s, i) => `<article id="${s.id}">
   <h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>${svcEl.dataset.link ? `<a href="services.html#cases">See our case studies →</a>` : ""}</article>`).join("");
 
 const casesEl = document.getElementById("caseList");
-if (casesEl) casesEl.innerHTML = CASES.map(c => `<article class="case"><h3>${esc(c.industry)}</h3><p class="svc-l">${esc(c.services)}</p>
-  <dl><dt>Challenge</dt><dd>${esc(c.challenge)}</dd><dt>What we did</dt><dd>${esc(c.approach)}</dd><dt>Outcome</dt><dd>${esc(c.outcome)}</dd></dl></article>`).join("");
+if (casesEl) {
+  /* case files: an industry list on the left, one case on the right (tabs: click, or arrow keys / Home / End) */
+  casesEl.innerHTML = `<div class="cf-tabs" role="tablist" aria-label="Case studies by industry">${CASES.map((c, i) =>
+    `<button class="cf-tab" style="--i:${i}" type="button" role="tab" id="cf-t${i}" aria-controls="cf-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span>${esc(c.industry)}</span></button>`).join("")}</div>
+  <div class="cf-panels">${CASES.map((c, i) => `<article class="cf-panel${i === 0 ? " on" : ""}" style="--i:${i}" role="tabpanel" id="cf-p${i}" aria-labelledby="cf-t${i}" tabindex="0"><p class="svc-l">${esc(c.services)}</p>
+    <dl><dt>Challenge</dt><dd>${esc(c.challenge)}</dd><dt>What we did</dt><dd>${esc(c.approach)}</dd><dt>Outcome</dt><dd>${esc(c.outcome)}</dd></dl></article>`).join("")}</div>`;
+  casesEl.closest("section").style.setProperty("--n", CASES.length);   // the pinned stage needs the case count for its track height
+  const tabs = [...casesEl.querySelectorAll(".cf-tab")], panels = [...casesEl.querySelectorAll(".cf-panel")];
+  const pick = (i, focus) => tabs.forEach((t, j) => { const on = i === j; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; panels[j].classList.toggle("on", on); if (on && focus) t.focus(); });
+  tabs.forEach((t, i) => t.addEventListener("click", () => pick(i)));
+  casesEl.querySelector(".cf-tabs").addEventListener("keydown", e => {
+    const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], cur = tabs.findIndex(t => t.tabIndex === 0);
+    if (k) pick((cur + k + tabs.length) % tabs.length, true); else if (e.key === "Home") pick(0, true); else if (e.key === "End") pick(tabs.length - 1, true); else return;
+    e.preventDefault();
+  });
+}
 /* Links that leave the site (client form, LinkedIn, Instagram...) open in a new tab. Set at click time so it also covers links built by any script. */
 document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a[href]");

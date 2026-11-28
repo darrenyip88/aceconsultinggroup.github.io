@@ -1,0 +1,219 @@
+/* SERVICES PAGE. Loaded after style.css, only by services.html, so no other page changes.
+   READ     founders land here to see what ACE does and whether it fits. Calm dark editorial, one idea per screen, real team photo up top
+   COLOUR   unchanged: ACE navy ground, brighter navy bands, one cyan accent
+   TYPE     unchanged families (Newsreader titles, DM Sans paragraphs, Figtree captions)
+   SHAPE    buttons, tags and chips are pills; panels 28px; things inside panels 16px
+   OPENING  in the manner of the reference site (Wispr Flow): a centred serif headline with one italic phrase, a ribbon drawn behind it,
+            then the team photo rises as a rounded card, grows to full width, shrinks to a portrait, and the three services take turns
+            beside it with a rail on the left. One pinned stage, scrubbed 1:1 by the scrollbar (no script, no library).
+   CASES    a second pinned stage: the six cases cycle one after another as you scroll; the list on the left lights the current one.
+   FALLBACK a phone, reduced motion, or a browser without scroll timelines (.on is never added) gets a plain page: hero, photo, three
+            panels, case tabs you click. All the same words.
+   ORDER    1 type, 2 plain layout, 3 pinned opening, 4 case file (plain, then pinned), 5 the rest of the page, 6 states */
+
+/* ===== 1. TYPE ===== */
+[data-page=services]{--t-statement:clamp(24px,1.4vw + 13px,38px)}
+.ss-hero h1{font-size:clamp(44px,6.8vw,96px);max-width:12em;margin-inline:auto}
+.ss-hero .lead{font-size:var(--t-lead);max-width:56ch;margin:clamp(20px,2.4vw,32px) auto 0;color:var(--soft)}
+.ss-hero{text-align:center}
+
+/* ===== 2. PLAIN LAYOUT (default; the pinned one below only replaces it when .on is set) ===== */
+.svcstage{padding:clamp(112px,11vw,150px) var(--gutter) calc(clamp(56px,7vw,96px) + var(--r-xl))}
+.ss-ribbon{display:none}
+.ss-card{margin:clamp(32px,5vw,64px) auto clamp(24px,4vw,48px);max-width:var(--max);aspect-ratio:2/1;border-radius:var(--r-lg);overflow:hidden;background:var(--tint)}
+.ss-card img{width:100%;height:100%;object-fit:cover;object-position:50% 28%}
+@media(max-width:820px){.ss-card{aspect-ratio:3/2}}
+
+/* the three services as stacked panels. Each lights one square of the logo mark */
+.svcstage:not(.on) .svc{display:grid;gap:16px;border-top:0}
+.svcstage:not(.on) .svc article{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"viz" "h" "tx";gap:16px;align-content:start;
+  padding:clamp(28px,5vw,48px);border-radius:var(--r-lg);border:1px solid rgba(234,240,247,.1);animation:none;background:var(--card);--sub:var(--muted)}
+.svcstage:not(.on) .svc article:nth-child(2){background:var(--band);--sub:var(--soft)}
+.svcstage:not(.on) .svc article:nth-child(3){background:var(--navy-2);--sub:#f4f8fc}
+.svcstage:not(.on) .svc article>svg{grid-area:viz;width:84px;height:84px;justify-self:start}
+.svcstage:not(.on) .svc article>svg rect,.svcstage:not(.on) .svc article>svg path{fill:rgba(234,240,247,.14)}
+.svcstage:not(.on) .svc article:nth-child(1)>svg rect:nth-of-type(1),
+.svcstage:not(.on) .svc article:nth-child(2)>svg rect:nth-of-type(2),
+.svcstage:not(.on) .svc article:nth-child(3)>svg rect:nth-of-type(3){fill:var(--cyan)}
+.svcstage:not(.on) .svc article>h3{grid-area:h;font-size:clamp(36px,5.2vw,64px);line-height:1.02;letter-spacing:-.02em;color:#fff}
+.svcstage:not(.on) .svc article>p{grid-area:tx;font-size:var(--t-lead);line-height:1.55;max-width:42ch;color:var(--sub)}
+@media(min-width:900px){
+.svcstage:not(.on) .svc article{grid-template-columns:minmax(0,6fr) minmax(0,5fr);grid-template-areas:"h viz" "tx viz";align-content:center;column-gap:clamp(32px,5vw,88px);row-gap:20px;padding:clamp(40px,5vw,72px)}
+.svcstage:not(.on) .svc article>h3{align-self:end}
+.svcstage:not(.on) .svc article>p{align-self:start}
+.svcstage:not(.on) .svc article>svg{width:min(100%,300px);height:auto;aspect-ratio:1;justify-self:center;align-self:center}
+}
+
+/* ===== 3. PINNED OPENING =====
+   Track is 430vh: one screen of stage plus 330vh of scrolling. Where the scroll lands (vh after the stage pins):
+     0-50   ribbon draws, the card rises from the bottom and grows to full width, the headline lifts away
+     50-75  the full card holds
+     75-110 the card shrinks to a portrait; the rail and the services fade in
+     100-330 the three services take turns, 70vh each (rise, hold, leave); the portrait drifts across the team */
+.svcstage.on{height:430vh;padding:0}
+.svcstage.on .ss-stage{position:sticky;top:0;height:100vh;overflow:clip;--cw:min(100% - 2*var(--gutter),var(--max));--L:calc((100% - var(--cw))/2)}
+.svcstage.on .ss-ribbon{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:1;color:rgba(42,96,153,.34);pointer-events:none}
+.svcstage.on .ss-hero{position:absolute;z-index:1;top:max(13vh,108px);left:var(--L);width:var(--cw)}
+.svcstage.on .ss-hero h1{font-size:clamp(42px,min(6.4vw,10.5vh),92px)}
+.svcstage.on .ss-hero .lead{font-size:clamp(16px,.5vw + 12px,20px);margin-top:clamp(14px,2.2vh,28px)}
+.svcstage.on .ss-card{position:absolute;z-index:2;top:0;left:var(--L);width:var(--cw);height:100%;margin:0;aspect-ratio:auto;border-radius:0;overflow:visible;background:var(--card);
+  clip-path:inset(78% 3% -64px 3% round 28px)}
+.svcstage.on .ss-card img{object-position:50% 30%;transform:scale(1.04);will-change:transform}
+.svcstage.on .wrap{display:contents}
+
+/* services, pinned: titles are the rail on the left, the current one's icon and text sit on the right of the portrait */
+.svcstage.on #services{position:absolute;inset:0;z-index:3;display:block;margin:0;padding:0;border:0;gap:0;pointer-events:none;opacity:0}
+.svcstage.on #services article{position:absolute;inset:0;display:block;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;animation:none;pointer-events:none}
+.svcstage.on #services article::after{display:none}
+.svcstage.on #services article:nth-child(1){--k:0}
+.svcstage.on #services article:nth-child(2){--k:1}
+.svcstage.on #services article:nth-child(3){--k:2}
+.svcstage.on #services article>h3{position:absolute;left:calc(var(--L) + 24px);top:calc(43vh + var(--k) * 10vh);width:calc(var(--cw) * .27 - 24px);margin:0;
+  font-size:clamp(22px,min(2.1vw,3.6vh),32px);line-height:1.15;color:var(--ink);opacity:.38}
+.svcstage.on #services article>svg{position:absolute;left:calc(var(--L) + var(--cw) * .675);top:36vh;width:34px;height:34px;opacity:0}
+.svcstage.on #services article>p{position:absolute;left:calc(var(--L) + var(--cw) * .675);top:calc(36vh + 58px);width:calc(var(--cw) * .325);margin:0;max-width:none;font-size:var(--t-body);line-height:1.6;color:var(--muted);opacity:0}
+.svcstage.on #services::before,.svcstage.on #services::after{content:"";position:absolute;left:var(--L);top:42vh;width:3px;border-radius:2px}
+.svcstage.on #services::before{height:30vh;background:var(--line)}
+.svcstage.on #services::after{height:8vh;background:var(--cyan)}
+
+@supports (animation-timeline:view()){
+.svcstage.on{view-timeline:--ss block}
+/* every moving part reads the same timeline; ranges are in vh after the pin (the first 100vh of "cover" is the page arriving) */
+.svcstage.on :is(.ss-hero,.ss-card,.ss-card img,.ss-ribbon,#services),.svcstage.on #services::after{animation-timeline:--ss;animation-range:cover 100vh cover 430vh;animation-timing-function:linear;animation-fill-mode:both}
+.svcstage.on .ss-hero{animation-name:ss-hero}
+.svcstage.on .ss-card{animation-name:ss-card}
+.svcstage.on .ss-card img{animation-name:ss-pan}
+.svcstage.on .ss-ribbon{animation-name:ss-ribbon}
+.svcstage.on #services{animation-name:ss-group}
+.svcstage.on #services::after{animation-name:ss-thumb}
+@keyframes ss-hero{0%{opacity:1;translate:0 0}9%,100%{opacity:0;translate:0 -48px}}
+@keyframes ss-card{
+  0%{clip-path:inset(78% 3% -64px 3% round 28px)}
+  15.2%,22.7%{clip-path:inset(11% 0 5% 0 round 28px)}
+  33.3%,100%{clip-path:inset(25% 37.5% 9% 27% round 28px)}}
+@keyframes ss-pan{0%{transform:translateY(52%) scale(1.04)}15.2%,30%{transform:scale(1.04) translateX(0)}38%,46%{transform:scale(1.04) translateX(9%)}58%,67%{transform:scale(1.04) translateX(0)}79%,100%{transform:scale(1.04) translateX(-9%)}}
+@keyframes ss-ribbon{0%{clip-path:inset(0 100% 0 0)}16.7%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes ss-group{0%,27%{opacity:0}33.3%,100%{opacity:1}}
+@keyframes ss-thumb{0%,48.5%{translate:0 0}54.5%,69.7%{translate:0 10vh}75.8%,100%{translate:0 20vh}}
+
+/* each service owns a 70vh window that starts at 100vh + 70vh x its number: 20 rise, 36 held, 14 leave. The next one starts exactly when
+   this one has left, so two services are never on screen together (their text shares one spot) */
+.svcstage.on #services article>:is(h3,svg,p){animation-timeline:--ss;animation-timing-function:linear;animation-fill-mode:both;
+  animation-range:cover calc(200vh + var(--k) * 70vh) cover calc(270vh + var(--k) * 70vh)}
+.svcstage.on #services article>h3{animation-name:ss-rail}
+.svcstage.on #services article>:is(svg,p){animation-name:ss-in}
+.svcstage.on #services article:last-child>:is(h3,svg,p){animation-range:cover calc(200vh + var(--k) * 70vh) cover calc(220vh + var(--k) * 70vh)}
+.svcstage.on #services article:last-child>h3{animation-name:ss-rail-last}
+.svcstage.on #services article:last-child>:is(svg,p){animation-name:ss-in-last}
+@keyframes ss-rail{0%,100%{opacity:.38}28.6%,80%{opacity:1}}
+@keyframes ss-rail-last{from{opacity:.38}to{opacity:1}}
+@keyframes ss-in{0%{opacity:0;translate:0 28px}28.6%,80%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -28px}}
+@keyframes ss-in-last{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+}
+
+/* ===== 4. CASE FILE =====
+   plain: an industry list on the left, one case on the right, click or arrow keys to switch (the tabs) */
+.casefile{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,64px);align-items:stretch}
+.cf-tabs{display:grid;gap:6px;align-content:start;position:relative}
+.cf-panels{display:grid;align-content:start;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(24px,4vw,52px);position:relative}
+.cf-panel{grid-area:1/1}
+.cf-panel dl{margin:clamp(24px,3vw,40px) 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:0;row-gap:22px;align-items:start}
+.cf-panel dt{font:500 22px/1.5 var(--serif);color:var(--ink);min-width:7.5ch;padding-right:clamp(24px,4vw,64px)}
+.cf-panel .svc-l{display:inline-flex;margin:0;padding:6px 14px;border-radius:var(--pill);background:var(--tint);border:1px solid var(--line);color:var(--sky);font:600 var(--t-small)/1.2 var(--sans)}
+.cf-panel dd{margin:0;font:400 var(--t-body)/1.65 var(--text);color:var(--soft);max-width:60ch}
+.cf-panel dt:last-of-type,.cf-panel dd:last-of-type{padding-top:22px;border-top:1px solid var(--line)}
+.cf-panel dt:last-of-type{color:var(--cyan)}
+.cf-panel dd:last-of-type{color:#fff}
+@media(max-width:860px){
+.casefile{grid-template-columns:1fr;gap:20px}
+.cf-tabs{display:flex;position:static;overflow-x:auto;scroll-snap-type:x proximity;gap:8px;margin-inline:calc(var(--gutter) * -1);padding:2px var(--gutter) 6px;scrollbar-width:none}
+.cf-tabs::-webkit-scrollbar{display:none}
+.cf-tab{flex:none;scroll-snap-align:start;border-radius:var(--pill);border-color:var(--line);padding:12px 20px;min-height:44px}
+.cf-panel dl{grid-template-columns:1fr;row-gap:6px}
+.cf-panel dd{margin-bottom:14px}
+.cf-panel dt:last-of-type,.cf-panel dd:last-of-type{padding-top:0;border-top:0}
+.cf-panel dt:last-of-type{padding-top:16px;border-top:1px solid var(--line);padding-right:0}
+}
+
+/* pinned: the section is a tall track (one screen plus 70vh per case). The stage holds the heading and the case file; the scrollbar
+   moves the cases. Panels share one grid cell, so the box never changes height. Each case owns a window that starts 12vh before its
+   slot: 24 in (rises from below), held, 24 out (leaves upward) while the next one rises. The first starts shown, the last stays. */
+#cases.on{height:calc(100vh + var(--n,6) * 70vh);padding:0}
+#cases.on .cs-stage{position:sticky;top:0;height:100vh;overflow:clip;padding:max(13vh,104px) var(--gutter) calc(var(--r-xl) * .5)}
+#cases.on .cs-stage .wrap{height:100%;display:flex;flex-direction:column;gap:clamp(16px,3.2vh,36px)}
+#cases.on .head{margin:0;flex:none}
+#cases.on .head h2{font-size:clamp(34px,min(3.9vw,6.4vh),56px)}
+#cases.on .head .lead{margin-top:10px;font-size:clamp(15px,.4vw + 11px,18px);max-width:70ch}
+#cases.on .casefile{flex:1;min-height:0}
+#cases.on .cf-tabs{align-content:center;padding-left:26px;gap:2px}
+#cases.on .cf-tab{padding:clamp(8px,1.6vh,16px) 18px}
+#cases.on .cf-tab span{font-size:clamp(17px,min(1.2vw + 8px,2.6vh),26px)}
+#cases.on .cf-panels{align-content:center;padding:clamp(20px,3.6vh,48px) clamp(24px,3.4vw,52px)}
+#cases.on .cf-panel{visibility:visible;opacity:0;transform:none;transition:none;pointer-events:none}
+#cases.on .cf-panel.on{pointer-events:auto}
+#cases.on .cf-panel dl{margin-top:clamp(16px,2.6vh,32px);row-gap:clamp(12px,2.2vh,24px)}
+#cases.on .cf-panel dt{font-size:clamp(19px,.5vw + 14px,25px)}
+#cases.on .cf-panel dd{font-size:clamp(15px,.4vw + 12px,19px);line-height:1.6}
+#cases.on .cf-panel dt:last-of-type,#cases.on .cf-panel dd:last-of-type{padding-top:clamp(12px,2.2vh,24px)}
+/* a big serif number above each case. Drawn by CSS (counter), so it adds no words to the page and screen readers get an empty alt */
+#cases.on .cf-panels{counter-reset:cs}
+#cases.on .cf-panel{counter-increment:cs}
+#cases.on .cf-panel::before{content:counter(cs,decimal-leading-zero);content:counter(cs,decimal-leading-zero) / "";display:block;margin-bottom:clamp(10px,2vh,20px);font:italic 400 clamp(48px,8vh,84px)/1 var(--serif);color:rgba(76,198,242,.5)}
+/* the rail line on the left of the list fills as you go */
+#cases.on .cf-tabs::before,#cases.on .cf-tabs::after{content:"";position:absolute;left:4px;top:8%;bottom:8%;width:3px;border-radius:2px}
+#cases.on .cf-tabs::before{background:var(--line)}
+#cases.on .cf-tabs::after{background:var(--cyan);transform-origin:top;transform:scaleY(0)}
+
+@supports (animation-timeline:view()){
+#cases.on{view-timeline:--cs block}
+#cases.on :is(.cf-panel,.cf-tab),#cases.on .cf-tabs::after{animation-timeline:--cs;animation-timing-function:linear;animation-fill-mode:both}
+#cases.on .cf-tabs::after{animation-name:cf-fill;animation-range:cover 100vh cover calc(100vh + var(--n,6) * 70vh)}
+#cases.on .cf-panel{animation-name:cf-mid;animation-range:cover calc(90vh + var(--i) * 70vh) cover calc(160vh + var(--i) * 70vh)}
+#cases.on .cf-tab{animation-name:cf-tab-mid;animation-range:cover calc(90vh + var(--i) * 70vh) cover calc(160vh + var(--i) * 70vh)}
+#cases.on .cf-panel:first-child{animation-name:cf-first;animation-range:cover 100vh cover 160vh}
+#cases.on .cf-tab:first-child{animation-name:cf-tab-first;animation-range:cover 100vh cover 160vh}
+#cases.on .cf-panel:last-child{animation-name:cf-last;animation-range:cover calc(90vh + var(--i) * 70vh) cover calc(110vh + var(--i) * 70vh)}
+#cases.on .cf-tab:last-child{animation-name:cf-tab-last;animation-range:cover calc(90vh + var(--i) * 70vh) cover calc(110vh + var(--i) * 70vh)}
+@keyframes cf-fill{to{transform:scaleY(1)}}
+/* 70vh window: 20 rise, 36 held, 14 leave. The next case's window starts exactly when this one ends, so two cases are never on screen together */
+@keyframes cf-mid{0%{opacity:0;translate:0 56px}28.6%,80%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -56px}}
+@keyframes cf-first{0%,76.7%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -56px}}
+@keyframes cf-last{from{opacity:0;translate:0 56px}to{opacity:1;translate:0 0}}
+@keyframes cf-tab-mid{0%,100%{background-color:transparent;color:var(--muted)}28.6%,80%{background-color:var(--band);color:#fff}}
+@keyframes cf-tab-first{0%,76.7%{background-color:var(--band);color:#fff}100%{background-color:transparent;color:var(--muted)}}
+@keyframes cf-tab-last{from{background-color:transparent;color:var(--muted)}to{background-color:var(--band);color:#fff}}
+}
+
+/* ===== 5. THE REST OF THE PAGE ===== */
+/* client highlights: a statement, then two tiles */
+[data-page=services] .highlights{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"text text" "logos photo";gap:clamp(32px,5vw,72px) clamp(16px,2.4vw,32px);align-items:stretch}
+[data-page=services] .highlights .stack .lead{font-size:var(--t-statement);line-height:1.38;max-width:32em;color:var(--soft)}
+[data-page=services] .highlights>.logos{mix-blend-mode:normal;isolation:isolate;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(20px,3vw,44px)}
+[data-page=services] .highlights>.logos img{mix-blend-mode:screen}
+[data-page=services] .highlights>.photo{aspect-ratio:auto;min-height:280px}
+@media(max-width:820px){[data-page=services] .highlights{grid-template-columns:1fr;grid-template-areas:"text" "logos" "photo"}[data-page=services] .highlights>.photo{max-width:none;aspect-ratio:1}}
+
+/* closing band: campus photo under a navy wash */
+[data-page=services] .navyband{background:linear-gradient(90deg,rgba(11,26,45,.95) 10%,rgba(20,56,95,.82) 55%,rgba(20,56,95,.55)),url(../img/campus.webp) center 64%/cover no-repeat;padding-block:clamp(96px,13vw,200px)}
+[data-page=services] .split.cta{align-items:end}
+
+/* ===== 6. STATES ===== */
+.cf-tab{appearance:none;display:grid;gap:2px;text-align:left;font:inherit;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:var(--r-md);padding:16px 20px;cursor:pointer;
+  transition:background-color .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease),transform .25s var(--ease)}
+.cf-tab span{font:500 clamp(20px,1.2vw + 11px,26px)/1.2 var(--serif);color:inherit}
+.cf-tab:hover{background:var(--card);color:var(--ink)}
+.cf-tab[aria-selected=true]{background:var(--band);color:#fff}
+.cf-tab:focus-visible,.cf-panel:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.cf-tab:active{transform:scale(.985)}
+.cf-panel{visibility:hidden;opacity:0;transform:translateY(10px);transition:opacity .3s var(--ease),transform .5s var(--ease),visibility 0s .3s}
+.cf-panel.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+[data-page=services] .navyband .btn.ghost{background:rgba(11,26,45,.6);border-color:#fff;color:#fff}   /* a ghost button over a photo needs its own backdrop */
+[data-page=services] .navyband .btn.ghost:hover{background:#fff;color:var(--navy)}
+/* pinned, the scroll position decides which case is lit, so the hover and selected tints must not fight the scrubbed one */
+#cases.on .cf-tab{transition:none}
+#cases.on .cf-tab:hover{background-color:var(--card)}
+#cases.on .cf-tab:active{transform:none}
+
+/* touch: the logo link and the menu's Contact button were under 44px tall, so they get the minimum hit area on this page */
+@media(max-width:900px),(pointer:coarse){[data-page=services] .brand{display:inline-flex;align-items:center;min-height:44px;min-width:44px}[data-page=services] .nav .btn{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.cf-tab,.cf-panel{transition:none}}

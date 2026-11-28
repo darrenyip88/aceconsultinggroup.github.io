@@ -2,7 +2,6 @@
      1. turns the header solid once you leave the top (observer on a sentinel, no scroll listener),
      2. splits [data-split] headlines into words, numbers [data-stagger] children, adds .in when they scroll into view,
      3. counts the big numbers up when they appear,
-     4. lets a soft glow follow the pointer across panels,
      5. builds prev / next buttons and a progress bar for [data-carousel] rows, and the sliding logo band ([data-marquee]),
      6. switches the pinned scroll stages ([data-stage]) on where they work, and tracks which step of the home sequence is current.
    Under prefers-reduced-motion nothing is hidden or counted: everything is shown at once.
@@ -112,22 +111,57 @@ if (stage && hasIO) {
   $$("#services article", stage).forEach((a, k) => { a.addEventListener("focusin", () => goStep(k)); const h = a.querySelector("h3"); if (h) h.addEventListener("click", () => goStep(k)); });
 }
 
-/* 4. pointer glow on panels (feedback: shows which panel you are over) */
-if (!reduced) {
-  $$(".svc article,.case,.door,.contact-grid>div,.ladder>div,.story,.vals>div").forEach(e => e.classList.add("spot"));
-  let raf = 0, last = null;
-  document.addEventListener("pointermove", e => {
-    if (e.pointerType === "touch") return;
-    last = e;
-    if (raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = 0;
-      const el = last.target.closest && last.target.closest(".spot"); if (!el) return;
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", last.clientX - r.left + "px");
-      el.style.setProperty("--my", last.clientY - r.top + "px");
+/* 3c. services page, case studies. The pinned stage moves the cases by scroll alone (CSS). This only keeps the tab semantics true
+   (the case in view is the selected tab) and makes a tab click or arrow key scroll to its case, so what you chose is what you see.
+   Each case owns 70vh of the track, the same number as css/services.css. */
+const cs = document.getElementById("cases");
+if (cs && hasIO && cs.querySelector(".cf-tab")) {
+  const SEG = 70, tabs = $$(".cf-tab", cs), panels = $$(".cf-panel", cs);
+  const show = k => { cs.dataset.cstep = k; tabs.forEach((t, j) => { t.setAttribute("aria-selected", j === k); t.tabIndex = j === k ? 0 : -1; panels[j].classList.toggle("on", j === k); panels[j].tabIndex = j === k ? 0 : -1; }); };   // pinned, the other panels are on the page but invisible, so keep focus off them
+  const regions = tabs.map((_, k) => {
+    const r = document.createElement("i"); r.className = "cs-sent"; r.setAttribute("aria-hidden", "true"); r.dataset.k = k;
+    r.style.cssText = `position:absolute;left:0;width:1px;pointer-events:none;top:${k * SEG}vh;height:${SEG}vh`; cs.append(r); return r;
+  });
+  const cio = new IntersectionObserver(es => {
+    if (!cs.classList.contains("on")) return;
+    const hit = es.filter(e => e.isIntersecting).map(e => +e.target.dataset.k).sort((a, b) => b - a)[0];
+    if (hit !== undefined && hit !== +cs.dataset.cstep) show(hit);
+  }, { rootMargin: "0px 0px -99% 0px" });
+  regions.forEach(r => cio.observe(r));
+  show(0);
+  mqPin.addEventListener("change", () => show(Math.max(0, tabs.findIndex(t => t.getAttribute("aria-selected") === "true"))));
+  const goCase = k => {
+    if (!cs.classList.contains("on") || +cs.dataset.cstep === k) return;
+    scrollTo({ top: cs.getBoundingClientRect().top + scrollY + (k * SEG + SEG / 2) * innerHeight / 100, behavior: "instant" });
+  };
+  tabs.forEach((t, k) => { t.addEventListener("click", () => goCase(k)); t.addEventListener("focus", () => goCase(k)); });
+}
+
+/* 3d. team page: the glass island. Each group has its title across the top; once that title has scrolled up under the menu bar while the
+   group's people are still on screen, the island appears with the group's name (a small scroll handler, one frame at a time). The text sits
+   in a data attribute and is drawn by CSS, so it is not a second copy of the title for screen readers or search. */
+const tgroups = $$("#team .group");
+if (tgroups.length) {
+  const isl = document.createElement("div"); isl.className = "island"; isl.setAttribute("aria-hidden", "true");
+  const tx = document.createElement("span"); tx.className = "t"; isl.append(tx); document.body.append(isl);
+  const LINE = 112;   // just under the menu bar
+  let cur = -1, raf = 0;
+  const update = () => {
+    raf = 0; let k = -1;
+    tgroups.forEach((g, i) => {
+      const h = g.querySelector("h2").getBoundingClientRect(), row = g.querySelector(".people").getBoundingClientRect();
+      if (h.bottom < LINE && row.bottom > LINE + 60) k = i;   // title is gone, the row is still in view
     });
-  }, { passive: true });
+    if (k === cur) return;
+    const was = cur; cur = k;
+    if (k < 0) { isl.classList.remove("on"); return; }
+    const h2 = tgroups[k].querySelector("h2");
+    tx.dataset.t = h2.getAttribute("aria-label") || h2.textContent.trim();
+    isl.classList.add("on");
+    if (was >= 0 && !reduced) tx.animate([{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: "cubic-bezier(.16,1,.3,1)" });
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+  addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue); update();
 }
 
 /* 5b. logo band (alumni placements). Four copies of the logo set, each sliding left by 100% of its own width, so the loop is seamless.
