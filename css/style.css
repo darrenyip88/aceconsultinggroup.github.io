@@ -179,6 +179,7 @@ main>section+section{position:relative;z-index:1;border-radius:var(--r-xl) var(-
 /* clients: text and logos side by side, the quote on its own row */
 .logos{margin:0;mix-blend-mode:screen}   /* blend on the figure, so it still reaches the page when the figure is moved by an animation */
 .logos img{display:block;width:100%;height:auto;background:none;filter:invert(1) hue-rotate(180deg) contrast(1.25)}   /* the picture has a white background: flip its lightness and drop black out, so the logos sit straight on the page */
+/* clients: sits on the pinned stats stage when pinned (home); plain layout is an ordinary panel */
 .clients .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center}
 .clients .quote{grid-column:1/-1;border-top:1px solid var(--line);padding-top:clamp(28px,4vw,56px)}
 .qmark{width:44px;height:44px;margin-bottom:20px}
@@ -334,6 +335,8 @@ blockquote+p{margin-top:18px;color:var(--muted);font-weight:600}
    Under 1200px the row scrolls sideways instead of squeezing */
 .group{padding-block:clamp(48px,6vw,96px);border-top:1px solid var(--line)}
 .ghead{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px clamp(24px,5vw,80px);align-items:end;margin-bottom:clamp(28px,4vw,56px)}
+.ghead{position:relative}   /* offsetTop/offsetLeft of the title and text are measured from here (js/home.js folds them into the island) */
+.ghead h2{justify-self:start}   /* the box is as wide as the words, so its centre is the words' centre */
 .ghead p{margin:0;color:var(--muted);max-width:52ch}
 /* --n = how many cards fit across at full width (sets the card width and the text size), --c = how many go in a row. 8 Associates: --n 4 so the cards are
    the same size as the 4 Directors, --c 4 so they make two rows of four across the full width */
@@ -362,14 +365,14 @@ blockquote+p{margin-top:18px;color:var(--muted);font-weight:600}
 }
 
 /* the glass island: the nav's liquid glass (tint, sheen, rim light, heavy blur), shrunk to a pill. It materialises (scale, rise, fade) and leaves the same way */
-.island{position:fixed;z-index:19;top:92px;left:50%;translate:-50% 0;display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 20px 0 16px;border-radius:999px;
-  font:600 15px/1 var(--sans);letter-spacing:.01em;color:#fff;white-space:nowrap;pointer-events:none;
+.island{position:fixed;z-index:19;top:92px;left:50%;translate:-50% 0;display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 28px 0 22px;border-radius:999px;
+  font:400 24px/1 var(--serif);letter-spacing:-.02em;color:#fff;white-space:nowrap;pointer-events:none;   /* the same font as the group titles (h2: Newsreader, regular, -.02em); 24px because the serif reads smaller than the sans it replaced */
   background:linear-gradient(135deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.05) 48%,rgba(255,255,255,.12) 100%),rgba(20,56,95,.5);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.16),inset 0 0 16px rgba(255,255,255,.07),0 10px 30px rgba(3,10,20,.32);
   -webkit-backdrop-filter:blur(20px) saturate(190%) brightness(1.08);backdrop-filter:blur(20px) saturate(190%) brightness(1.08);
   opacity:0;visibility:hidden;scale:.72;transform:translateY(-14px);transition:opacity .3s,scale .55s cubic-bezier(.34,1.45,.64,1),transform .55s cubic-bezier(.34,1.45,.64,1),visibility 0s .55s}
 .island.on{opacity:1;visibility:visible;scale:1;transform:none;transition-delay:0s}
-.island::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px rgba(76,198,242,.85)}
+.island::before{content:"";flex:none;width:21px;height:22px;background:#fff;-webkit-mask:url(../img/logo-navy.png) 0 0/auto 100% no-repeat;mask:url(../img/logo-navy.png) 0 0/auto 100% no-repeat}   /* the ACE mark: the left 210px of the 612x216 logo, so a 22px-tall box shows the squares and swoosh only */
 .island .t::before{content:attr(data-t)}
 @media(prefers-reduced-motion:reduce){.island{scale:1;transform:none;transition:opacity .15s,visibility 0s .15s}}
 @media(prefers-reduced-transparency:reduce){.island{background:var(--band);-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -544,79 +547,40 @@ body:has(.article)::before{content:"";position:fixed;z-index:30;top:0;left:0;rig
 .sc-card{position:relative;isolation:isolate;color:#fff;padding:clamp(56px,8vw,110px) var(--gutter) calc(clamp(56px,8vw,110px) + var(--r-xl))}
 .sc-card .sc-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.32;background:none}
 .sc-card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(30,49,68,.6),rgba(30,49,68,.96))}
-.sc-body{position:relative;background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0;margin-top:calc(var(--r-xl)*-1);padding:clamp(72px,10vw,150px) var(--gutter)}
-.sc-swoosh,.sc-sent{display:none}
+.sc-sent,.st-swoosh{display:none}
+.scrolly:not(.on) .clients{position:relative;border-radius:var(--r-xl) var(--r-xl) 0 0;margin-top:calc(var(--r-xl)*-1)}
 
-/* --- home: stats and services, pinned.  Phases (vh from the pin): 0-100 the photo card grows to full width, 70-180 the stats show,
-   180-250 the card shrinks to fill the left of the screen and the page colour settles, 250-500 the three services take turns beside it --- */
-.scrolly.on{height:600vh}
+/* --- home: stats, pinned, then "Trusted by founders" scrolls up over the same pinned photo. Phases (vh from the pin): 0-100 the photo card grows to full width, 60-175 the stats show,
+   150-205 the card spreads to fill the whole screen and darkens. That is the photo "Trusted by founders" (next section) carries as its background --- */
+.scrolly.on .clients{position:relative;background:transparent;padding-top:calc(180vh + clamp(72px,10vw,150px))}   /* the empty 180vh is the card's animation; the text then scrolls up over the full-screen photo */
 .scrolly.on .sc-sent{display:block;position:absolute;left:0;width:1px;pointer-events:none}
-.scrolly.on .sc-stage{position:sticky;top:0;height:100vh;overflow:clip;background:var(--band);--cw:min(100% - 2*var(--gutter),var(--max));--L:calc((100% - var(--cw))/2)}
-.scrolly.on .sc-swoosh{display:block;position:absolute;right:-4%;bottom:-16%;width:min(66vw,900px);height:auto;fill:var(--navy-2);opacity:.3;z-index:0;pointer-events:none}
+.scrolly.on .sc-stage{position:sticky;z-index:0;top:0;height:100vh;overflow:clip;background:var(--band);--cw:min(100% - 2*var(--gutter),var(--max));--L:calc((100% - var(--cw))/2)}
 .scrolly.on .sc-card{position:absolute;z-index:2;top:16vh;left:var(--L);width:var(--cw);height:74vh;padding:0;background:var(--navy)}
-.scrolly.on .sc-card .sc-photo{opacity:1;transform:scale(1.04);transition:transform 1.1s var(--ease)}
+.scrolly.on .sc-card .sc-photo{opacity:1;transform:scale(1.04)}
 .scrolly.on .sc-card::before{background:linear-gradient(to top,rgba(11,26,45,.9) 0,rgba(11,26,45,.5) 42%,rgba(11,26,45,.12) 100%)}
+.scrolly.on .sc-card::after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(11,26,45,.84);opacity:0}   /* the extra darkening at the end, to match the next section's overlay */
 .scrolly.on .sc-card .stats{position:absolute;left:4%;right:4%;bottom:7%;max-width:none;margin:0}
-.scrolly.on .sc-body,.scrolly.on .sc-body .wrap{display:contents}
-.scrolly.on .head{position:absolute;top:11vh;left:var(--L);width:var(--cw);margin:0;z-index:3}
-.scrolly.on .head h2{font-size:clamp(34px,3.9vw,56px)}
-.scrolly.on .head .lead{margin-top:12px;font-size:clamp(16px,.5vw + 12px,19px);max-width:64ch}
-
-/* the three services: titles on the left, the current one's text on the right, the card between them */
-.scrolly.on #services{position:absolute;inset:0;z-index:3;display:block;margin:0;padding:0;border:0;gap:0;pointer-events:none}
-/* each service is one block beside the portrait: icon, title, description, link, top to bottom. They show one at a time, in order, and each
-   part lands a beat after the one above it. A bar on the left slides down one notch per service. */
-.scrolly.on #services article{position:absolute;z-index:1;top:60vh;left:calc(var(--L) + var(--cw) * .56 + 40px);width:calc(var(--cw) * .44 - 40px);translate:0 -50%;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;grid-row:auto;pointer-events:none}
-.scrolly.on #services article::after{display:none}
-.scrolly.on #services article>*{margin:0;opacity:0;translate:0 24px;transition:opacity .45s,translate .7s var(--ease)}
-.scrolly.on #services article>svg{width:34px;height:34px;margin-bottom:18px}
-.scrolly.on #services article>h3{font-size:clamp(28px,2.8vw,42px);line-height:1.08;margin-bottom:16px}
-.scrolly.on #services article>p{font-size:var(--t-body);line-height:1.6;max-width:none;color:var(--muted)}
-.scrolly.on #services article>a{margin-top:20px}
-.scrolly.on #services article>:nth-child(2){transition-delay:.08s}
-.scrolly.on #services article>:nth-child(3){transition-delay:.18s}
-.scrolly.on #services article>:nth-child(4){transition-delay:.28s}
-.scrolly.on[data-step="1"] #services article:nth-child(1)>*,
-.scrolly.on[data-step="2"] #services article:nth-child(-n+2)>*{translate:0 -24px;transition-delay:0s}   /* done: leaves upward, at once */
-.scrolly.on[data-step="0"] #services article:nth-child(1)>*,
-.scrolly.on[data-step="1"] #services article:nth-child(2)>*,
-.scrolly.on[data-step="2"] #services article:nth-child(3)>*{opacity:1;translate:0 0}
-.scrolly.on[data-step="0"] #services article:nth-child(1)>a,
-.scrolly.on[data-step="1"] #services article:nth-child(2)>a,
-.scrolly.on[data-step="2"] #services article:nth-child(3)>a{pointer-events:auto}
-.scrolly.on #services::before,.scrolly.on #services::after{content:"";position:absolute;left:var(--L);top:49vh;width:3px;border-radius:2px}
-.scrolly.on #services::before{height:23vh;background:var(--line)}
-.scrolly.on #services::after{height:7vh;background:var(--cyan);translate:0 0;opacity:0;transition:translate .8s var(--ease),opacity .4s}
-.scrolly.on[data-step] #services::after{opacity:1}
-.scrolly.on[data-step="1"] #services::after{translate:0 8vh}
-.scrolly.on[data-step="2"] #services::after{translate:0 16vh}
 
 @supports (animation-timeline:view()){
 .scrolly.on{view-timeline:--sc block}
-.scrolly.on :is(.sc-stage,.sc-card,.sc-card .stats,.sc-card .sc-photo,.head,#services,.sc-swoosh){animation-timeline:--sc;animation-range:cover 100vh cover 600vh;animation-timing-function:linear;animation-fill-mode:both}
-.scrolly.on .sc-stage{animation-name:sc-bg}
+.scrolly.on :is(.sc-card,.sc-card .stats,.sc-card .sc-photo),.scrolly.on .sc-card::after{animation-timeline:--sc;animation-range:cover 100vh cover 315vh;animation-timing-function:linear;animation-fill-mode:both}
 .scrolly.on .sc-card{animation-name:sc-card}
 .scrolly.on .sc-card .stats{animation-name:sc-stats}
-.scrolly.on .head{animation-name:sc-head}
-.scrolly.on #services{animation-name:sc-list}
-.scrolly.on .sc-swoosh{animation-name:sc-swoosh}
-.scrolly.on .sc-card .sc-photo{animation-name:sc-pan;transition:none}
-@keyframes sc-bg{0%,34%{background-color:var(--band)}50%,100%{background-color:var(--bg)}}
-@keyframes sc-card{0%{clip-path:inset(10% 14% 10% 14% round 28px)}20%,36%{clip-path:inset(0 0 0 0 round 28px)}50%,100%{clip-path:inset(20% 47% 0 3.5% round 28px)}}   /* the settled photo fills the space left of the service text, from under the heading to the bottom margin */
-@keyframes sc-stats{0%,12%{opacity:0;translate:0 28px}20%,34%{opacity:1;translate:0 0}42%,100%{opacity:0;translate:0 -28px}}
-@keyframes sc-head{0%,44%{opacity:0;translate:0 24px}54%,100%{opacity:1;translate:0 0}}
-@keyframes sc-list{0%,48%{opacity:0}58%,100%{opacity:1}}
-/* the photo drifts across the building as the services change: left, middle, right (each service owns a third of the last half) */
-@keyframes sc-pan{0%,46%{transform:scale(1.04)}54%,66%{transform:scale(1.3) translateX(-7%)}76%,83%{transform:scale(1.42) translateY(3%)}93%,100%{transform:scale(1.3) translateX(7%)}}
-@keyframes sc-swoosh{0%,38%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
+.scrolly.on .sc-card::after{animation-name:sc-dim}
+.scrolly.on .sc-card .sc-photo{animation-name:sc-pan}
+@keyframes sc-card{0%{clip-path:inset(10% 14% 10% 14% round 28px)}46.5%,69.8%{clip-path:inset(0 0 0 0 round 28px);top:16vh;height:74vh;left:var(--L);width:var(--cw)}95%,100%{clip-path:inset(0 0 0 0 round 0);top:0;height:100vh;left:0;width:100%}}
+@keyframes sc-stats{0%,28%{opacity:0;translate:0 28px}46.5%,69.8%{opacity:1;translate:0 0}81%,100%{opacity:0;translate:0 -28px}}
+@keyframes sc-dim{0%,62%{opacity:0}88%,100%{opacity:1}}
+@keyframes sc-pan{from{transform:scale(1.04)}to{transform:scale(1.16)}}
 }
 
 /* --- home: alumni stories. Plain layout is the carousel; pinned, the three cards fly up and settle.
    Room for the boxes: card width is capped by screen HEIGHT (a card is about 1.19x as tall as it is wide), the cards sit just under the heading,
    and the lowest edge stays clear of the screen bottom AND of the panel that slides up over this section (--r-xl) --- */
-.storystage.on{height:380vh;padding:0}
+.storystage.on{height:300vh;padding:0}
 .storystage.on .sticky-stage{position:sticky;top:0;height:100vh;overflow:clip}
-.storystage.on .wrap{position:relative;height:100%}
+.storystage.on .wrap{position:relative;z-index:1;height:100%}
+.storystage.on .st-swoosh{display:block;position:absolute;right:-4%;bottom:-16%;width:min(66vw,900px);height:auto;fill:var(--navy-2);opacity:.3;z-index:0;pointer-events:none}
 .storystage.on .head{position:absolute;top:11vh;left:0;margin:0;max-width:640px}
 .storystage.on .head h2{font-size:clamp(34px,4vw,56px)}
 .storystage.on .head .lead{margin-top:12px;font-size:clamp(16px,.5vw + 12px,19px)}
@@ -636,10 +600,55 @@ body:has(.article)::before{content:"";position:fixed;z-index:30;top:0;left:0;rig
 @supports (animation-timeline:view()){
 .storystage.on{view-timeline:--ss block}
 .storystage.on #latestStories>.story{animation:story-fly linear both;animation-timeline:--ss}
-.storystage.on #latestStories>.story:nth-child(1){animation-range:cover 100vh cover 210vh}
-.storystage.on #latestStories>.story:nth-child(2){animation-range:cover 140vh cover 250vh}
-.storystage.on #latestStories>.story:nth-child(3){animation-range:cover 180vh cover 290vh}
+.storystage.on .st-swoosh{animation:cl-draw linear both;animation-timeline:--ss;animation-range:cover 70vh cover 250vh}   /* drawn by the scrollbar, left to right, behind the cards */
+.storystage.on #latestStories>.story:nth-child(1){animation-range:cover 40vh cover 150vh}
+.storystage.on #latestStories>.story:nth-child(2){animation-range:cover 80vh cover 190vh}
+.storystage.on #latestStories>.story:nth-child(3){animation-range:cover 120vh cover 230vh}
 @keyframes story-fly{from{translate:0 70vh;opacity:.15}to{translate:0 0;opacity:1}}   /* straight up, all three level and side by side, no tilt */
+}
+
+/* --- about: "How ACE is run", pinned. Track = 100vh + 280vh. Phases (vh after the pin):
+   8-128 the three boxes rise from below and grow into place, one after another (Associate, Director, Managing Director), 60vh each, slow and soft;
+         each box's photo starts blurred and zoomed and pulls into focus as the box lands, then drifts slowly for the rest of the pin
+   10-225 a wide soft wave (Wispr Flow's background ribbon) is drawn by the scrollbar behind everything. It starts off the left edge and leaves off the
+          right edge, no bounce. The path is fixed in about.html (viewBox 1440x900, "slice" so it scales with the screen and the ends stay off screen).
+   Plain layout (phone, reduced motion, no scroll timelines): the boxes sit in their row with their photos, the wave is not shown --- */
+.rn-wave{display:none}
+#run .ladder>div{isolation:isolate;overflow:hidden;background:var(--navy)}
+#run .ladder>div::before{content:"";position:absolute;inset:-8%;z-index:-2;background:var(--img) var(--pos,center)/cover}
+#run .ladder>div::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to top,rgba(11,24,40,.95) 8%,rgba(11,24,40,.7) 58%,rgba(11,24,40,.1))}
+#run .ladder>div:nth-child(1){--img:url(../img/qnc-startrails.webp);--pos:75% 40%;--dx:-4%}
+#run .ladder>div:nth-child(2){--img:url(../img/e5-sunset.webp);--pos:8% 45%;--dx:4%}
+#run .ladder>div:nth-child(3){--img:url(../img/davis-bridges.webp);--pos:50% 50%;--dx:-4%}
+#run .ladder p{color:#e6eef7}
+.rn-credit{margin-top:20px;font-size:12px;color:var(--muted)}
+.rn-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#run.on .rn-credit{position:absolute;left:0;bottom:-44px;margin:0}
+#run.on{height:380vh;padding:0}
+#run.on .rn-stage{position:sticky;top:0;height:100vh;overflow:clip;display:flex;flex-direction:column;padding:max(13vh,108px) var(--gutter) 7vh}
+#run.on .rn-stage>.wrap{position:relative;z-index:1;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:clamp(48px,9vh,100px)}
+#run.on .head{margin:0}
+#run.on .more{position:absolute;top:0;right:0;margin:0}
+#run.on .ladder>div:nth-child(1){min-height:max(34vh,260px)}
+#run.on .ladder>div:nth-child(2){min-height:calc(max(34vh,260px) + 7vh)}
+#run.on .ladder>div:nth-child(3){min-height:calc(max(34vh,260px) + 14vh)}
+#run.on .ladder>div{clip-path:none;animation-delay:0s}
+#run.on .rn-wave{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#run.on .rn-wave path{fill:none;stroke:rgba(140,190,235,.14);stroke-width:56;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+@supports (animation-timeline:view()){
+#run.on{view-timeline:--run block}
+#run.on .ladder>div{animation-name:rn-in;animation-timeline:--run;animation-timing-function:cubic-bezier(.4,0,.1,1);animation-fill-mode:both;animation-duration:auto;
+  animation-range:cover calc(100vh + var(--s) * 1vh) cover calc(100vh + (var(--s) + 60) * 1vh)}
+#run.on .ladder>div:nth-child(1){--s:8}
+#run.on .ladder>div:nth-child(2){--s:38}
+#run.on .ladder>div:nth-child(3){--s:68}
+#run.on .ladder>div::before{animation:rn-focus cubic-bezier(.16,1,.3,1) both,rn-drift linear both;animation-timeline:--run,--run;
+  animation-range:cover calc(100vh + var(--s) * 1vh) cover calc(100vh + (var(--s) + 75) * 1vh),cover calc(100vh + var(--s) * 1vh) cover 380vh}
+#run.on .rn-wave path{animation:rn-draw linear both;animation-timeline:--run;animation-range:cover calc(100vh + 10vh) cover calc(100vh + 225vh)}
+@keyframes rn-in{from{translate:0 16vh;scale:.9;opacity:0}to{translate:0 0;scale:1;opacity:1}}
+@keyframes rn-focus{from{filter:blur(18px);scale:1.35}to{filter:blur(0);scale:1}}
+@keyframes rn-drift{from{translate:var(--dx) 2%}to{translate:calc(var(--dx) * -1) -2%}}
+@keyframes rn-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 }
 
 /* --- line-drawing icons (About values): hairline strokes, cyan accent + soft fill --- */
@@ -653,6 +662,7 @@ body:has(.article)::before{content:"";position:fixed;z-index:30;top:0;left:0;rig
 @supports (animation-timeline:view()){
 @media(prefers-reduced-motion:no-preference){
 .clients .logos{animation:drift linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+@keyframes cl-draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes drift{from{translate:0 7%}to{translate:0 -7%}}
 }}
 
@@ -670,4 +680,18 @@ body:has(.article)::before{content:"";position:fixed;z-index:30;top:0;left:0;rig
 @keyframes tilt{from{opacity:.1;translate:0 70px;rotate:var(--tr,-3deg)}to{opacity:1;translate:0 0;rotate:0deg}}
 /* the recruitment line fills as you go down the steps */
 .steps::after{content:"";z-index:-1;position:absolute;left:23px;top:40px;bottom:40px;width:2px;background:linear-gradient(var(--sky),var(--cyan),#3a78b8,var(--navy-2));transform-origin:top;transform:scaleY(0);animation:spine linear both;animation-timeline:view();animation-range:cover 20% cover 80%}
+}}
+
+/* TEAM SWIRL: a ribbon behind the whole team page that draws itself down the page as you scroll (same family as the services ribbon).
+   The two team sections go see-through (body is the same --bg, so nothing changes) and the ribbon sits behind them in <main>.
+   Scroll-timeline browsers, motion allowed, >=900px only; everywhere else it is not drawn. */
+.tm-swirl{display:none}
+@media(min-width:900px) and (prefers-reduced-motion:no-preference){
+@supports (animation-timeline:scroll()){
+[data-page=team] main{position:relative}
+[data-page=team] main>section{position:relative;z-index:1;background:transparent}
+.tm-swirl{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;color:rgba(42,96,153,.5)}
+.tm-swirl path{stroke-dasharray:1 2;stroke-dashoffset:.9;animation:tm-draw linear both;animation-timeline:scroll(root block);animation-range:0 85%}
+.tm-swirl .tm-s2{color:rgba(76,198,242,.22);stroke-dashoffset:.95;animation-range:6% 100%}
+@keyframes tm-draw{to{stroke-dashoffset:0}}
 }}

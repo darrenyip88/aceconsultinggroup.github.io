@@ -89,9 +89,9 @@ const applyStages = () => { const on = canPin(); stageEls.forEach(el => el.class
 applyStages(); mqPin.addEventListener("change", applyStages);
 
 if (stage && hasIO) {
-  // The home sequence, measured in vh from the moment the stage pins: 0 card grows, 1 stats show, 2 card shrinks to a portrait,
-  // 3 4 5 the three services take turns. Each phase is a block behind the stage; the one crossing the top of the screen is current.
-  const MARKS = [0, 70, 250, 333, 417, 600];
+  // The home sequence, measured in vh from the moment the stage pins: 0 card grows, 1 stats show (then the card spreads to fill the screen).
+  // Each phase is a block behind the stage; the one crossing the top of the screen is current.
+  const MARKS = [0, 70, 215];
   const regions = MARKS.slice(0, -1).map((m, k) => {
     const r = document.createElement("i"); r.className = "sc-sent"; r.setAttribute("aria-hidden", "true"); r.dataset.k = k;
     r.style.cssText = `top:${m}vh;height:${MARKS[k + 1] - m}vh`; stage.append(r); return r;
@@ -99,16 +99,9 @@ if (stage && hasIO) {
   const pio = new IntersectionObserver(es => {
     const hit = es.filter(e => e.isIntersecting).map(e => +e.target.dataset.k).sort((a, b) => b - a)[0];
     if (hit === undefined) return;
-    stage.dataset.ph = hit; stage.dataset.step = hit >= 2 ? hit - 2 : "";
     if (hit >= 1 && stage.classList.contains("on")) startStats();
   }, { rootMargin: "0px 0px -99% 0px" });
   regions.forEach(r => pio.observe(r));
-  // Keyboard and click: moving to a service jumps the scroll to its step, so the step shown is always the one you chose.
-  const goStep = k => {
-    if (!stage.classList.contains("on") || +stage.dataset.step === k) return;
-    scrollTo({ top: stage.getBoundingClientRect().top + scrollY + (MARKS[k + 2] + 6) * innerHeight / 100, behavior: "instant" });
-  };
-  $$("#services article", stage).forEach((a, k) => { a.addEventListener("focusin", () => goStep(k)); const h = a.querySelector("h3"); if (h) h.addEventListener("click", () => goStep(k)); });
 }
 
 /* 3c. services page, case studies. The pinned stage moves the cases by scroll alone (CSS). This only keeps the tab semantics true
@@ -137,31 +130,64 @@ if (cs && hasIO && cs.querySelector(".cf-tab")) {
   tabs.forEach((t, k) => { t.addEventListener("click", () => goCase(k)); t.addEventListener("focus", () => goCase(k)); });
 }
 
-/* 3d. team page: the glass island. Each group has its title across the top; once that title has scrolled up under the menu bar while the
-   group's people are still on screen, the island appears with the group's name (a small scroll handler, one frame at a time). The text sits
-   in a data attribute and is drawn by CSS, so it is not a second copy of the title for screen readers or search. */
+/* 3e. services page, client highlights: split a [data-wordlit] paragraph into words (spans around each word, the spaces stay plain text, so the
+   words read exactly as before). CSS lights each word as it crosses the screen (css/services.css .lw). Not under reduced motion. */
+if (!reduced && window.CSS && CSS.supports("animation-timeline", "view()")) {
+  $$("[data-wordlit]").forEach(el => {
+    const walk = node => { [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) { const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) f.append(t); else { const w = document.createElement("span"); w.className = "lw"; w.textContent = t; f.append(w); } }); n.replaceWith(f); }
+      else if (n.nodeType === 1) walk(n); }); };
+    walk(el);
+    // inline words all read the paragraph's scroll progress, so each gets its own slot (--k, 0 for the first word to 1 for the last) and lights in reading order
+    const ws = $$(".lw", el); ws.forEach((w, i) => w.style.setProperty("--k", (ws.length > 1 ? i / (ws.length - 1) : 0).toFixed(3)));
+  });
+}
+
+/* 3d. team page: the glass island. As a group's title and description scroll up they fold into the island: each frame the scroll position sets
+   how far (0 to 1) they have travelled to the island's spot, and they move, shrink and fade by exactly that much, so scrolling back unfolds them.
+   Near the end of the trip (0.9) the island pops in carrying the group's name, and it goes when that group's people have left the screen.
+   The island's text sits in a data attribute drawn by CSS, so it is not a second copy of the title for screen readers or search.
+   Reduced motion: no folding, the island simply appears and goes at the same moments. */
 const tgroups = $$("#team .group");
 if (tgroups.length) {
   const isl = document.createElement("div"); isl.className = "island"; isl.setAttribute("aria-hidden", "true");
   const tx = document.createElement("span"); tx.className = "t"; isl.append(tx); document.body.append(isl);
-  const LINE = 112;   // just under the menu bar
-  let cur = -1, raf = 0;
+  const LINE = 112, END_Y = 150;                       // the title is "in" when its centre is 150px from the top; LINE is just under the menu bar
+  const G = tgroups.map(g => ({ g, head: g.querySelector(".ghead"), h2: g.querySelector("h2"), p: g.querySelector(".ghead p"), row: g.querySelector(".people") }));
+  let cur = -1, raf = 0, fs = [];
+  const sizes = () => { fs = G.map(x => parseFloat(getComputedStyle(x.h2).fontSize) || 48); };
+  const ease = t => t * t * (3 - 2 * t);
   const update = () => {
-    raf = 0; let k = -1;
-    tgroups.forEach((g, i) => {
-      const h = g.querySelector("h2").getBoundingClientRect(), row = g.querySelector(".people").getBoundingClientRect();
-      if (h.bottom < LINE && row.bottom > LINE + 60) k = i;   // title is gone, the row is still in view
+    raf = 0;
+    const startY = Math.min(innerHeight * .55, 440), pillY = parseFloat(getComputedStyle(isl).top) + isl.offsetHeight / 2, pillX = innerWidth / 2;
+    // read everything first, then write (no layout thrash)
+    const r = G.map(x => { const hr = x.head.getBoundingClientRect(); return { top: hr.top, left: hr.left, row: x.row.getBoundingClientRect().bottom }; });
+    let k = -1;
+    G.forEach((x, i) => {
+      const cy = r[i].top + x.h2.offsetTop + x.h2.offsetHeight / 2;
+      const raw = Math.max(0, Math.min(1, (startY - cy) / (startY - END_Y))), e = ease(raw);
+      if (raw >= .9 && r[i].row > LINE + 60) k = i;
+      if (reduced) return;
+      if (raw <= 0) { x.h2.style.transform = x.p.style.transform = x.h2.style.opacity = x.p.style.opacity = ""; return; }
+      const fold = (el, left, top, w, h, endScale, fade) => {
+        const dx = pillX - (left + w / 2), dy = pillY - (top + h / 2), sc = 1 + (endScale - 1) * e;
+        el.style.transform = `translate(${(dx * e).toFixed(1)}px,${(dy * e).toFixed(1)}px) scale(${sc.toFixed(3)})`;
+        el.style.opacity = (1 - ease(Math.max(0, Math.min(1, (raw - fade) / (1 - fade))))).toFixed(3);
+      };
+      fold(x.h2, r[i].left + x.h2.offsetLeft, r[i].top + x.h2.offsetTop, x.h2.offsetWidth, x.h2.offsetHeight, Math.max(.2, 24 / fs[i]), .5);   // ends at the island text size
+      fold(x.p, r[i].left + x.p.offsetLeft, r[i].top + x.p.offsetTop, x.p.offsetWidth, x.p.offsetHeight, .14, .3);   // the description is gone first
     });
     if (k === cur) return;
     const was = cur; cur = k;
     if (k < 0) { isl.classList.remove("on"); return; }
-    const h2 = tgroups[k].querySelector("h2");
-    tx.dataset.t = h2.getAttribute("aria-label") || h2.textContent.trim();
+    tx.dataset.t = G[k].h2.getAttribute("aria-label") || G[k].h2.textContent.trim();
     isl.classList.add("on");
     if (was >= 0 && !reduced) tx.animate([{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: "cubic-bezier(.16,1,.3,1)" });
   };
   const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
-  addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue); update();
+  addEventListener("scroll", queue, { passive: true }); addEventListener("resize", () => { sizes(); queue(); });
+  addEventListener("load", () => { sizes(); queue(); });
+  sizes(); update();
 }
 
 /* 5b. logo band (alumni placements). Four copies of the logo set, each sliding left by 100% of its own width, so the loop is seamless.
