@@ -623,10 +623,10 @@ body:has(.article)::before{content:"";position:fixed;z-index:30;top:0;left:0;rig
 #run .ladder p{color:#e6eef7}
 .rn-credit{margin-top:20px;font-size:12px;color:var(--muted)}
 .rn-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-#run.on .rn-credit{position:absolute;left:0;bottom:-44px;margin:0}
+#run.on .rn-credit{margin:0}
 #run.on{height:380vh;padding:0}
 #run.on .rn-stage{position:sticky;top:0;height:100vh;overflow:clip;display:flex;flex-direction:column;padding:max(13vh,108px) var(--gutter) 7vh}
-#run.on .rn-stage>.wrap{position:relative;z-index:1;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:clamp(48px,9vh,100px)}
+#run.on .rn-stage>.wrap{position:relative;z-index:1;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:clamp(28px,4vh,44px)}
 #run.on .head{margin:0}
 #run.on .more{position:absolute;top:0;right:0;margin:0}
 #run.on .ladder>div:nth-child(1){min-height:max(34vh,260px)}
@@ -672,6 +672,12 @@ body:has(.article)::before{content:"";position:fixed;z-index:30;top:0;left:0;rig
 /* rows brighten as they reach the middle of the screen, then ease back (values, services rows, recruitment steps) */
 .vals>div,[data-page=services] .svc article,.steps li{animation:focus linear both;animation-timeline:view();animation-range:cover 10% cover 90%}
 @keyframes focus{0%{opacity:.28;translate:0 36px}32%,68%{opacity:1;translate:0 0}100%{opacity:.28;translate:0 -36px}}
+/* values rows: same fade, but through --dim so hover/focus can lift any row to full brightness (an animation would beat a plain opacity:1) */
+@property --dim{syntax:"<number>";inherits:false;initial-value:1}
+@property --hov{syntax:"<number>";inherits:false;initial-value:0}
+@keyframes focus-vals{0%{--dim:.28;translate:0 36px}32%,68%{--dim:1;translate:0 0}100%{--dim:.28;translate:0 -36px}}
+.vals>div{animation-name:focus-vals;opacity:max(var(--dim),var(--hov));transition:background-color .29s var(--wx),--hov .29s var(--wx)}
+.vals>div:hover,.vals>div:focus-within{--hov:1}
 /* portraits and story cards tilt up into place as they enter */
 .person,.cards .story:not([hidden]){animation:tilt linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
 .person:nth-child(odd),.cards .story:nth-child(odd){--tr:-3deg}
