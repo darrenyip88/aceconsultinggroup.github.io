@@ -14,6 +14,10 @@ const ICON = {
 };
 const ARC = (fill) => `<svg viewBox="0 0 100 100" preserveAspectRatio="xMinYMin meet" aria-hidden="true"><path d="M0 0C46 8 84 44 100 100H80C66 54 38 22 0 14Z" fill="${fill}"/></svg>`;
 
+/* skip link: first tab stop on every page, jumps past the menu bar */
+const mainEl = document.querySelector("main");
+if (mainEl) { mainEl.id = mainEl.id || "main"; mainEl.tabIndex = -1; document.body.insertAdjacentHTML("afterbegin", '<a class="skip" href="#main">Skip to content</a>'); }
+
 /* header */
 const links = [["services.html", "Services", "services"], ["about.html", "About", "about"], ["team.html", "Team", "team"],
   ["alumni.html", "Alumni", "alumni"], ["join.html", "Join ACE", "join"]];
@@ -22,7 +26,7 @@ if (hdr) {
   hdr.innerHTML = `<div class="wrap">
     <a class="brand" href="index.html" aria-label="ACE Consulting Group home">
       <img class="lg-n" src="img/logo-navy.png" alt="ACE Consulting Group" width="113" height="40">
-      <img class="lg-w" src="img/logo-white.png" alt="ACE Consulting Group" width="88" height="40"></a>
+      <img class="lg-w" src="img/logo-white-full.png" alt="ACE Consulting Group" width="110" height="36"></a>
     <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav">${links.map(([h, t, k]) => `<a href="${h}"${k === page ? ' aria-current="page"' : ""}>${t}</a>`).join("")}
       <a class="btn" href="contact.html">Contact us</a></nav></div>`;
@@ -34,7 +38,7 @@ if (hdr) {
 const ftr = document.getElementById("foot");
 if (ftr) {
   ftr.innerHTML = `<div class="wrap">
-    <div><img src="img/logo-white.png" alt="ACE Consulting Group" width="97" height="44">
+    <div><img src="img/logo-white.png" alt="ACE Consulting Group" width="97" height="44" loading="lazy">
       <p>A student-run, pro bono consulting group at the University of Waterloo, helping start-ups in Kitchener-Waterloo and beyond since ${SITE.founded}.</p>
       <div class="soc"><a href="${SITE.linkedin}" aria-label="LinkedIn">${ICON.linkedin}</a><a href="${SITE.instagram}" aria-label="Instagram">${ICON.instagram}</a>
       <a href="${SITE.facebook}" aria-label="Facebook">${ICON.facebook}</a><a href="mailto:${SITE.email}" aria-label="Email">${ICON.mail}</a></div></div>
@@ -126,17 +130,15 @@ if (teamEl) {
 /* services and cases */
 const svcEl = document.getElementById("services");
 if (svcEl) svcEl.innerHTML = SERVICES.map((s, i) => `<article id="${s.id}">
-  <svg class="sq" viewBox="0 0 40 40" aria-hidden="true">${[[0, 0], [21, 0], [0, 21]].map(([x, y], j) => `<rect x="${x}" y="${y}" width="19" height="19" rx="1.5" fill="${j === i ? "#4cc6f2" : "#3a78b8"}"/>`).join("")}<path d="M21 21C31 23 38 31 40 40H35C33 33 28 27 21 25Z" fill="#3a78b8"/></svg>
-  <h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>${svcEl.dataset.link ? `<a href="services.html#cases">See our case studies →</a>` : ""}</article>`).join("");
+  <h2>${esc(s.name)}</h2><p>${esc(s.text)}</p>${svcEl.dataset.link ? `<a href="services.html#cases">See our case studies →</a>` : ""}</article>`).join("");
 
 const casesEl = document.getElementById("caseList");
 if (casesEl) {
   /* case files: an industry list on the left, one case on the right (tabs: click, or arrow keys / Home / End) */
   casesEl.innerHTML = `<div class="cf-tabs" role="tablist" aria-label="Case studies by industry">${CASES.map((c, i) =>
-    `<button class="cf-tab" style="--i:${i}" type="button" role="tab" id="cf-t${i}" aria-controls="cf-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span>${esc(c.industry)}</span></button>`).join("")}</div>
-  <div class="cf-panels">${CASES.map((c, i) => `<article class="cf-panel${i === 0 ? " on" : ""}" style="--i:${i}" role="tabpanel" id="cf-p${i}" aria-labelledby="cf-t${i}" tabindex="0"><p class="svc-l">${esc(c.services)}</p>
+    `<button class="cf-tab" type="button" role="tab" id="cf-t${i}" aria-controls="cf-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span>${esc(c.industry)}</span></button>`).join("")}</div>
+  <div class="cf-panels">${CASES.map((c, i) => `<article class="cf-panel${i === 0 ? " on" : ""}" role="tabpanel" id="cf-p${i}" aria-labelledby="cf-t${i}" tabindex="0"><p class="svc-l">${esc(c.services)}</p>
     <dl><dt>Challenge</dt><dd>${esc(c.challenge)}</dd><dt>What we did</dt><dd>${esc(c.approach)}</dd><dt>Outcome</dt><dd>${esc(c.outcome)}</dd></dl></article>`).join("")}</div>`;
-  casesEl.closest("section").style.setProperty("--n", CASES.length);   // the pinned stage needs the case count for its track height
   const tabs = [...casesEl.querySelectorAll(".cf-tab")], panels = [...casesEl.querySelectorAll(".cf-panel")];
   const pick = (i, focus) => tabs.forEach((t, j) => { const on = i === j; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; panels[j].classList.toggle("on", on); if (on && focus) t.focus(); });
   tabs.forEach((t, i) => t.addEventListener("click", () => pick(i)));

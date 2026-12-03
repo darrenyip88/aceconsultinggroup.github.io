@@ -17,7 +17,7 @@
           "css/style.css"
         ],
         "createdAt": "2026-12-03T02:08:17.544Z",
-        "reason": "I judged it a false positive, not user-confirmed: body:has(.article)::before is the 3px reading-progress bar fixed to the top edge of the viewport on story pages, not a bar down the side of a rounded box"
+        "reason": "Claude: L554 is the 3px fixed reading-progress bar across the top of article pages (body:has(.article)::before), not a side accent on a rounded box; predates the spacing edit"
       },
       {
         "rule": "marquee",
@@ -48,6 +48,60 @@
         ],
         "createdAt": "2026-12-03T02:08:17.572Z",
         "reason": "I judged these false positives, not user-confirmed: a runtime measurement of every filled or bordered box on all 8 pages at 1440 and 390 found none with text under 8px from its edge; the hits are one-sided hairline dividers (stat columns, footer rule, case Outcome rows) and pill tags that have 12px side padding"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-03T04:45:11.195Z",
+        "reason": "Claude: index.html has no marquee markup; the only marquee is the alumni.html logo band (shared CSS), which Darren requested (project notes 2026-11-25)"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "join.html"
+        ],
+        "createdAt": "2026-12-03T05:30:36.569Z",
+        "reason": "Claude: join.html has no marquee markup (grep data-marquee = 0; CLI file scan and 1440x900 URL scan both report nothing); the shared stylesheet/JS carries the Alumni logo band the user requested"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "alumni.html"
+        ],
+        "createdAt": "2026-12-03T05:46:20.004Z",
+        "reason": "user confirmed: Darren asked for the Alumni Placements logo carousel (2026-11-25) and said keep it where it is (2026-12-03); pauses on hover/focus, static under reduced motion"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "team.html"
+        ],
+        "createdAt": "2026-12-03T07:20:47.476Z",
+        "reason": "Claude: team.html has no marquee markup; the only marquee is the alumni logo band in shared CSS, which Darren requested (project notes 2026-11-25)"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "about.html"
+        ],
+        "createdAt": "2026-12-03T07:30:20.987Z",
+        "reason": "Claude: about.html has no marquee markup; the only marquee is the alumni.html logo band (shared CSS), which Darren requested (project notes 2026-11-25)"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "services.html"
+        ],
+        "createdAt": "2026-12-03T07:30:21.002Z",
+        "reason": "Claude: services.html has no marquee markup; the only marquee is the alumni.html logo band (shared CSS), which Darren requested (project notes 2026-11-25)"
       }
     ]
   }

@@ -146,7 +146,7 @@ The system is dark only, on purpose. It holds up on a phone, with scripts off an
 **Key Characteristics:**
 - Navy ground, one cyan accent, tinted neutrals; no pure white and no pure black.
 - Roman serif headlines, no italic words, no labels above headings.
-- Rounded panels (28px for cards, up to 64px for section tops) that overlap the section above.
+- Flat, full-width sections with hard edges, like Wealthsimple. A change of background tone is the only divider; cards and photos are rounded (28px).
 - Photographs under a see-through blue wash wherever text sits on them.
 - Depth from tonal navy steps and hairlines; shadows only on things that float.
 - Pinned scroll sequences on wide screens, plain flow everywhere else.
@@ -206,9 +206,9 @@ A navy-dominant palette with a single bright accent. Every colour comes from one
 
 ## Layout
 
-One centred column, `--max: 1240px`, with a side gutter of `max(5vw, 16px)`. Sections are full-width panels; each panel after the first has rounded top corners (`--r-xl`, 32px on a phone up to 64px) and a negative top margin of the same size, so it slides up over the section before it. That overlap has one consequence: the section underneath needs its bottom padding to start after the overlap, so content is never hidden or touching the next panel (at least 32px clear on every page).
+One centred column, `--max: 1240px`, with a side gutter of `max(5vw, 16px)`. Sections are flat full-width bands with hard edges: no rounded tops, no overlap, no shadow between them. Neighbouring sections always differ in background (Campus Night, Tint, Band or Deep), so the edge reads as a clean cut.
 
-Spacing is a 4px scale with named steps (`--space-1` to `--space-12`, 4 to 48px); section padding is larger and fluid (`clamp(72px, 10vw, 152px)`). Column grids share one gap token, `--col-gap: clamp(24px, 4vw, 64px)`; card grids use tighter 16 to 20px gaps. Prose has its own measure and never fills the column.
+Spacing is a 4px scale with named steps (`--space-1` to `--space-12`, 4 to 48px); section padding is larger and fluid (`--sec-pad`, `clamp(96px, 13vw, 200px)`; group photos use `--photo-pad`, `clamp(40px, 5vw, 72px)`, equal above and below). Column grids share one gap token, `--col-gap: clamp(24px, 4vw, 64px)`; card grids use tighter 16 to 20px gaps. Prose has its own measure and never fills the column.
 
 On a wide screen with a mouse or trackpad (900px and up, motion allowed) every scroll gesture, key press (PageDown, Space, arrows, Home, End) and wheel notch moves exactly one stop, and the rest of that gesture's momentum is swallowed. Stops are chosen by content: the top of every section, hand-picked phases inside the pinned sequences (card and stats, each service, each case, each role), and elsewhere equal steps nudged to the nearest block top so a heading is never cut off. No two stops are more than a screen apart, so nothing is out of reach. The scrollbar, links and find-in-page still move freely, and phones, tablets and reduced motion scroll normally. The logic is in `js/home.js` section 7.
 
@@ -216,11 +216,9 @@ Above 900px, with motion allowed and scroll-driven animation supported, several 
 
 ## Elevation & Depth
 
-Depth is layered. Ground, band, tint and card are four navy steps separated by 1px hairlines, and the page is a stack: every section after the first is a panel that throws a long, soft shadow up onto the section it covers, with a faint rim light along its rounded top edge. As a panel arrives, the section underneath steps back (in the last fifth of its exit it scales to 95% and fades to half, and never while it is resting on screen) and photographs slide slowly through their frames. Cards carry a small layered shadow. Every shadow is soft and offset, never a coloured glow.
+Flat on purpose. Ground, band, tint and card are four navy steps separated by 1px hairlines. There are no shadows between sections, no stacking and no parallax. Only the floating photo, role pill and menu bar keep a soft offset shadow, never a coloured glow.
 
 ### Shadow Vocabulary
-- **Panel** (`box-shadow: inset 0 1px 0 rgb(246 249 253 / .07), 0 -26px 64px -16px rgb(3 10 20 / .7)`): every section panel and the footer, thrown upward onto the section below it.
-- **Card** (`box-shadow: inset 0 1px 0 rgb(246 249 253 / .05), 0 12px 28px -14px rgb(3 10 20 / .6)`): story, case, door, author and note cards and the stat tile.
 - **Menu bar** (`box-shadow: 0 8px 32px rgb(3 10 20 / .28)` plus inset rim light): the fixed glass nav bar.
 - **Floating photo** (`box-shadow: 0 30px 80px rgb(3 10 20 / .45)`): the Services photo card on its stage.
 - **Role pill** (`box-shadow: 0 10px 30px rgb(3 10 20 / .32)`): the Team group pill.
@@ -228,13 +226,13 @@ Depth is layered. Ground, band, tint and card are four navy steps separated by 1
 ### Named Rules
 **The Glass Is Only The Bar Rule.** The menu bar is the one liquid-glass surface (blur 22px, navy tint, rim light), by request. Cards, tiles, pills and panels are solid.
 
-**The Stack Rule.** Sections are panels in a stack: each one casts a shadow upward and the one beneath steps back as it arrives. A new section gets the panel shadow, never a flat edge.
+**The Hard Edge Rule.** Sections are flat bands. A new section gets a different background tone, never a shadow, rounded top or overlap.
 
 **The No Glow Rule.** No coloured shadow, no halo, no blurred blob behind content.
 
 ## Shapes
 
-Everything soft, with a clear ladder. Buttons, tags, chips and pill links are full pills (999px). Cards and photo panels are 28px. Section tops are 32 to 64px. The nav bar and its links are 12px. Things inside a padded container take the container's radius minus its padding. Photos are never circles or custom masks, except small round icon buttons (36px) on portraits.
+Everything soft, with a clear ladder. Buttons, tags, chips and pill links are full pills (999px). Cards and photo panels are 28px. Section edges are square. The nav bar and its links are 12px. Things inside a padded container take the container's radius minus its padding. Photos are never circles or custom masks, except small round icon buttons (36px) on portraits.
 
 The recurring silhouette is the ACE mark: squares and one long arc. The arc is drawn by the scrollbar behind the alumni stories, and the squares light up on the Services cards.
 
@@ -277,7 +275,7 @@ On wide screens (1320px and up) a solid Logo Navy pill carrying the ACE mark and
 - **Do** keep one cyan thing per screen: the current page or the one action.
 - **Do** use the spacing tokens (`--space-*`) and `--col-gap` instead of raw pixel values.
 - **Do** put a photo under the Blue Wash whenever text sits on it, and darken toward the text.
-- **Do** leave at least 32px between a section's last content and the panel that slides over it.
+- **Do** give every section at least 32px of space under its last content before the next band starts.
 - **Do** keep every pinned sequence switchable off: plain layout under 900px, with reduced motion and without scroll timelines.
 - **Do** keep every pinned sequence's stops at complete pictures; add a stop list in `STAGE` (`js/home.js`) for any new pinned section.
 - **Do** keep numbers in `js/content.js` (`alumniCount`, `clientsCount`, `founded`) so the pages stay in step.
