@@ -52,7 +52,6 @@ document.querySelectorAll("[data-teamcount]").forEach(e => e.textContent = TEAM.
 document.querySelectorAll("a[data-clientform]").forEach(e => e.href = SITE.clientForm);
 document.querySelectorAll("[data-email]").forEach(e => { e.textContent = SITE.email; if (e.tagName === "A") e.href = "mailto:" + SITE.email; });
 document.querySelectorAll("[data-arc]").forEach(e => e.innerHTML = ARC(e.dataset.arc || "#2a6099"));
-document.querySelectorAll("a[data-storyform]").forEach(e => { e.href = SITE.storyForm || ("mailto:" + SITE.email + "?subject=Alumni%20story"); });
 
 /* story covers */
 const cover = s => s.banner ? `<img src="img/${esc(s.banner)}" alt="" loading="lazy">`
@@ -85,7 +84,9 @@ const more = s => { const i = STORIES.indexOf(s), nx = STORIES[i + 1] || STORIES
   return `<nav class="next"><span>Next story</span><a href="story.html#${esc(nx.slug)}">${esc(nx.author)}: ${esc(nx.title)} →</a></nav>`; };
 if (art) {
   const show = () => {
-    const s = STORIES.find(x => x.slug === location.hash.slice(1)) || STORIES[0];
+    const want = location.hash.slice(1), found = STORIES.find(x => x.slug === want);
+    if (want && !found) { location.replace("alumni.html#stories"); return; }   // a link to a story that does not exist goes to the list, not to a different story
+    const s = found || STORIES[0];
     document.title = s.title + " | ACE Consulting Group";
     art.innerHTML = `<a class="back" href="alumni.html#stories">← All alumni stories</a>
       <div class="tags">${s.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>

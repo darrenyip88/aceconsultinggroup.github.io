@@ -3,7 +3,7 @@
    COLOUR   unchanged: ACE navy ground, brighter navy bands, one cyan accent
    TYPE     unchanged families (Newsreader titles, DM Sans paragraphs, Figtree captions)
    SHAPE    buttons, tags and chips are pills; panels 28px; things inside panels 16px
-   OPENING  in the manner of the reference site (Wispr Flow): a centred serif headline with one italic phrase, a ribbon drawn behind it,
+   OPENING  in the manner of the reference site (Wispr Flow): a centred serif headline, a ribbon drawn behind it,
             then the team photo rises as a rounded card, grows to full width, shrinks to a portrait, and the three services take turns
             beside it with a rail on the left. One pinned stage, scrubbed 1:1 by the scrollbar (no script, no library).
    CASES    a second pinned stage: the six cases cycle one after another as you scroll; the list on the left lights the current one.
@@ -14,30 +14,30 @@
 /* ===== 1. TYPE ===== */
 [data-page=services]{--t-statement:clamp(24px,1.4vw + 13px,38px)}
 .ss-hero h1{font-size:clamp(44px,6.8vw,96px);max-width:12em;margin-inline:auto}
-.ss-hero .lead{font-size:var(--t-lead);max-width:56ch;margin:clamp(20px,2.4vw,32px) auto 0;color:var(--soft)}
+.ss-hero .lead{font-size:var(--t-lead);max-width:56ch;margin:clamp(var(--space-5),2.4vw,var(--space-8)) auto 0;color:var(--soft)}
 .ss-hero{text-align:center}
 
 /* ===== 2. PLAIN LAYOUT (default; the pinned one below only replaces it when .on is set) ===== */
-.svcstage{padding:clamp(112px,11vw,150px) var(--gutter) calc(clamp(56px,7vw,96px) + var(--r-xl))}
+.svcstage{padding:clamp(112px,11vw,152px) var(--gutter) calc(clamp(56px,7vw,96px) + var(--r-xl))}
 .ss-ribbon{display:none}
-.ss-card{margin:clamp(32px,5vw,64px) auto clamp(24px,4vw,48px);max-width:var(--max);aspect-ratio:3/2;border-radius:var(--r-lg);overflow:hidden;background:var(--tint)}   /* the file is 3:2, so the whole picture shows at every width */
+.ss-card{margin:clamp(var(--space-8),5vw,64px) auto clamp(var(--space-6),4vw,var(--space-12));max-width:var(--max);aspect-ratio:3/2;border-radius:var(--r-lg);overflow:hidden;background:var(--tint);color:var(--ink)}   /* the file is 3:2, so the whole picture shows at every width */
 .ss-card img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 
 /* the three services as stacked panels. Each lights one square of the logo mark */
-.svcstage:not(.on) .svc{display:grid;gap:16px;border-top:0}
-.svcstage:not(.on) .svc article{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"viz" "h" "tx";gap:16px;align-content:start;
-  padding:clamp(28px,5vw,48px);border-radius:var(--r-lg);border:1px solid rgba(234,240,247,.1);animation:none;background:var(--card);--sub:var(--muted)}
+.svcstage:not(.on) .svc{display:grid;gap:var(--space-4);border-top:0}
+.svcstage:not(.on) .svc article{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"viz" "h" "tx";gap:var(--space-4);align-content:start;
+  padding:clamp(28px,5vw,var(--space-12));border-radius:var(--r-lg);border:1px solid rgb(var(--rgb-ink) / .1);animation:none;background:var(--card);--sub:var(--muted)}
 .svcstage:not(.on) .svc article:nth-child(2){background:var(--band);--sub:var(--soft)}
-.svcstage:not(.on) .svc article:nth-child(3){background:var(--navy-2);--sub:#f4f8fc}
+.svcstage:not(.on) .svc article:nth-child(3){background:var(--navy-2);--sub:var(--paper)}
 .svcstage:not(.on) .svc article>svg{grid-area:viz;width:84px;height:84px;justify-self:start}
-.svcstage:not(.on) .svc article>svg rect,.svcstage:not(.on) .svc article>svg path{fill:rgba(234,240,247,.14)}
+.svcstage:not(.on) .svc article>svg rect,.svcstage:not(.on) .svc article>svg path{fill:rgb(var(--rgb-ink) / .14)}
 .svcstage:not(.on) .svc article:nth-child(1)>svg rect:nth-of-type(1),
 .svcstage:not(.on) .svc article:nth-child(2)>svg rect:nth-of-type(2),
 .svcstage:not(.on) .svc article:nth-child(3)>svg rect:nth-of-type(3){fill:var(--cyan)}
-.svcstage:not(.on) .svc article>h3{grid-area:h;font-size:clamp(36px,5.2vw,64px);line-height:1.02;letter-spacing:-.02em;color:#fff}
-.svcstage:not(.on) .svc article>p{grid-area:tx;font-size:var(--t-lead);line-height:1.55;max-width:42ch;color:var(--sub)}
+.svcstage:not(.on) .svc article>h3{grid-area:h;font-size:clamp(36px,5.2vw,64px);line-height:1.02;letter-spacing:-.02em;color:var(--paper)}
+.svcstage:not(.on) .svc article>p{grid-area:tx;font-size:var(--t-lead);line-height:1.55;max-width:46ch;color:var(--sub)}
 @media(min-width:900px){
-.svcstage:not(.on) .svc article{grid-template-columns:minmax(0,6fr) minmax(0,5fr);grid-template-areas:"h viz" "tx viz";align-content:center;column-gap:clamp(32px,5vw,88px);row-gap:20px;padding:clamp(40px,5vw,72px)}
+.svcstage:not(.on) .svc article{grid-template-columns:minmax(0,6fr) minmax(0,5fr);grid-template-areas:"h viz" "tx viz";align-content:center;column-gap:var(--col-gap);row-gap:var(--space-5);padding:clamp(var(--space-10),5vw,72px)}
 .svcstage:not(.on) .svc article>h3{align-self:end}
 .svcstage:not(.on) .svc article>p{align-self:start}
 .svcstage:not(.on) .svc article>svg{width:min(100%,300px);height:auto;aspect-ratio:1;justify-self:center;align-self:center}
@@ -47,68 +47,62 @@
    Track is 430vh: one screen of stage plus 330vh of scrolling. Where the scroll lands (vh after the stage pins):
      0-60    the WHOLE photo (never cropped: always 3:2) rises from under the headline to the middle of the screen and GROWS from a small picture to about
              80% of the screen height; both waves travel up; the headline lifts away
-     45-95   a transparent liquid-glass card materialises over the middle of the enlarged photo (fade, scale, blur coming up, one light sweep across it)
+     45-95   a solid navy card fades in over the middle of the enlarged photo (fade and a small scale)
      100-330 the three services take turns on the glass, 70vh each (rise, hold, leave), with the rail on the left */
-.svcstage.on{height:430vh;padding:0}
-.svcstage.on .ss-stage{position:sticky;top:0;height:100vh;overflow:clip;--cw:min(100% - 2*var(--gutter),var(--max));--L:calc((100% - var(--cw))/2);
+.svcstage.on{height:430svh;padding:0}
+.svcstage.on .ss-stage{position:sticky;top:0;height:100svh;overflow:clip;--cw:min(100% - 2*var(--gutter),var(--max));--L:calc((100% - var(--cw))/2);
   /* the photo at its final size: 80vh tall (centred at 54vh, so it clears the menu bar) (or as wide as the page allows), always 3:2 so the whole picture shows. It starts at 46/80 of that size */
-  --pf:80vh;--cy:54vh;--pw:min(calc(var(--pf) * 1.5),var(--max),calc(100vw - 2 * var(--gutter)));--s0:.575;
+  --pf:calc(86vh - var(--r-xl) - 32px);--cy:calc(14vh + var(--pf) / 2);--pw:min(calc(var(--pf) * 1.5),var(--max),calc(100vw - 2 * var(--gutter)));--s0:.575;
   /* the glass card: 84% of the photo's width, 80% of its height, centred on it (--cy) */
   --gw:calc(var(--pw) * .84);--gl:calc((100% - var(--gw)) / 2);--gh:calc(var(--pw) / 1.5 * .8);--gt:calc(var(--cy) - var(--gh) / 2)}
-.svcstage.on .ss-ribbon{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:1;color:rgba(42,96,153,.34);pointer-events:none}
-.svcstage.on .ss-r2{color:rgba(76,198,242,.16)}
+.svcstage.on .ss-ribbon{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:1;color:rgb(var(--rgb-navy-2) / .34);pointer-events:none}
+.svcstage.on .ss-r2{color:rgb(var(--rgb-cyan) / .16)}
 .svcstage.on .ss-hero{position:absolute;z-index:1;top:max(13vh,108px);left:var(--L);width:var(--cw)}
 .svcstage.on .ss-hero h1{font-size:clamp(40px,min(6.4vw,9.4vh),92px)}
-.svcstage.on .ss-hero .lead{font-size:clamp(15px,.5vw + 11px,20px);margin-top:clamp(12px,2vh,26px)}
-.svcstage.on .ss-card{position:absolute;z-index:2;left:0;right:0;top:calc(var(--cy) - 50vh);bottom:calc(50vh - var(--cy));margin:auto;width:var(--pw);height:auto;aspect-ratio:3/2;max-width:none;border-radius:var(--r-lg);box-shadow:0 30px 80px rgba(3,10,20,.45);translate:0 20vh;scale:var(--s0)}
+.svcstage.on .ss-hero .lead{font-size:clamp(15px,.5vw + 11px,20px);margin-top:clamp(var(--space-3),2vh,28px)}
+.svcstage.on .ss-card{position:absolute;z-index:2;left:0;right:0;top:calc(var(--cy) - 50vh);bottom:calc(50vh - var(--cy));margin:auto;width:var(--pw);height:auto;aspect-ratio:3/2;max-width:none;border-radius:var(--r-lg);box-shadow:0 30px 80px rgb(var(--rgb-shadow) / .45);translate:0 20vh;scale:var(--s0)}
 .svcstage.on .ss-card img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .svcstage.on .wrap{display:contents}
 
-/* the glass: the nav's liquid glass, made large and more see-through (the photo shows through, softened). Hidden in the plain layout */
+/* the panel the services sit on. Hidden in the plain layout */
 .ss-glass{display:none}
-.svcstage.on .ss-glass{display:block;position:absolute;z-index:3;left:var(--gl);top:var(--gt);width:var(--gw);height:var(--gh);border-radius:32px;overflow:hidden;opacity:0;pointer-events:none;
-  background:linear-gradient(135deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.04) 42%,rgba(255,255,255,.1) 100%),linear-gradient(90deg,rgba(11,26,45,.12) 0,rgba(11,26,45,.18) 34%,rgba(11,26,45,.5) 62%,rgba(11,26,45,.5) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.18),inset 0 0 36px rgba(255,255,255,.06),0 28px 70px rgba(3,10,20,.4);
-  -webkit-backdrop-filter:blur(4px) saturate(150%) brightness(.78);backdrop-filter:blur(4px) saturate(150%) brightness(.78)}
-.svcstage.on .ss-glass::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.3) 48%,rgba(255,255,255,.06) 54%,transparent 62%);background-size:260% 100%;background-position:130% 0}   /* the light sweep */
+.svcstage.on .ss-glass{display:block;position:absolute;z-index:3;left:var(--gl);top:var(--gt);width:var(--gw);height:var(--gh);border-radius:var(--r-lg);overflow:hidden;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,rgb(var(--rgb-deep) / .5) 0,rgb(var(--rgb-deep) / .68) 34%,rgb(var(--rgb-deep) / .9) 62%,rgb(var(--rgb-deep) / .9) 100%);   /* a solid navy panel, darker toward the text; the photo stays crisp on the left */
+  box-shadow:inset 0 0 0 1px rgb(var(--rgb-paper) / .12),0 28px 70px rgb(var(--rgb-shadow) / .4)}
 
-/* services, pinned. The glass is the frame: the three titles are a rail on its left, and the current service's icon and text are ONE block
-   (flex column) centred vertically in the glass, whatever the length of the text. The rail's titles hang off the left of that column */
+/* services, pinned. The panel is the frame: the three titles are a rail on its left, and the current service's icon and text are ONE block
+   (flex column) centred vertically in the panel, whatever the length of the text. The rail's titles hang off the left of that column */
 .svcstage.on #services{position:absolute;inset:0;z-index:4;display:block;margin:0;padding:0;border:0;gap:0;pointer-events:none;opacity:0}
 .svcstage.on #services article{position:absolute;left:calc(var(--gl) + var(--gw) * .44);top:var(--gt);width:calc(var(--gw) * .47);height:var(--gh);
-  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(12px,2.2vh,20px);margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;animation:none;pointer-events:none}
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(var(--space-3),2.2vh,var(--space-5));margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;animation:none;pointer-events:none}
 .svcstage.on #services article::after{display:none}
 .svcstage.on #services article:nth-child(1){--k:0}
 .svcstage.on #services article:nth-child(2){--k:1}
 .svcstage.on #services article:nth-child(3){--k:2}
 .svcstage.on #services article>h3{position:absolute;left:calc(var(--gw) * -.37);top:calc(var(--cy) - var(--gt) - 11vh + var(--k) * 10vh);width:calc(var(--gw) * .33);margin:0;
-  font-size:clamp(21px,min(1.9vw,3.4vh),32px);line-height:1.15;color:#fff;opacity:.4;text-shadow:0 1px 14px rgba(3,10,20,.5)}
-.svcstage.on #services article>svg{flex:none;width:clamp(34px,5vh,44px);height:clamp(34px,5vh,44px);opacity:0}
-.svcstage.on #services article>p{margin:0;max-width:none;width:100%;font-size:clamp(16px,.55vw + 11px,21px);line-height:1.6;color:#fff;text-shadow:0 1px 14px rgba(3,10,20,.55);opacity:0}
+  font-size:clamp(21px,min(1.9vw,3.4vh),32px);line-height:1.15;color:var(--paper);opacity:.4}
+.svcstage.on #services article>svg{flex:none;width:clamp(34px,5svh,44px);height:clamp(36px,5svh,44px);opacity:0}
+.svcstage.on #services article>p{margin:0;max-width:none;width:100%;font-size:clamp(16px,.55vw + 11px,21px);line-height:1.6;color:var(--paper);opacity:0}
 .svcstage.on #services::before,.svcstage.on #services::after{content:"";position:absolute;left:calc(var(--gl) + var(--gw) * .05);top:calc(var(--cy) - 15vh);width:3px;border-radius:2px}
-.svcstage.on #services::before{height:30vh;background:rgba(255,255,255,.22)}
-.svcstage.on #services::after{top:calc(var(--cy) - 12.5vh);height:5vh;background:var(--cyan)}
+.svcstage.on #services::before{height:30svh;background:rgb(var(--rgb-paper) / .22)}
+.svcstage.on #services::after{top:calc(var(--cy) - 12.5vh);height:5svh;background:var(--cyan)}
 
 @supports (animation-timeline:view()){
 .svcstage.on{view-timeline:--ss block}
 /* every moving part reads the same timeline; ranges are in vh after the pin (the first 100vh of "cover" is the page arriving) */
-.svcstage.on :is(.ss-hero,.ss-card,.ss-ribbon,.ss-glass,#services),.svcstage.on #services::after,.svcstage.on .ss-glass::after{animation-timeline:--ss;animation-range:cover 100vh cover 430vh;animation-timing-function:linear;animation-fill-mode:both}
+.svcstage.on :is(.ss-hero,.ss-card,.ss-ribbon,.ss-glass,#services),.svcstage.on #services::after{animation-timeline:--ss;animation-range:cover 100vh cover 430vh;animation-timing-function:linear;animation-fill-mode:both}
 .svcstage.on .ss-hero{animation-name:ss-hero}
 .svcstage.on .ss-card{animation-name:ss-card}
 .svcstage.on .ss-ribbon{animation-name:ss-wave1}
 .svcstage.on .ss-r2{animation-name:ss-wave2}
 .svcstage.on .ss-glass{animation-name:ss-glass}
-.svcstage.on .ss-glass::after{animation-name:ss-sweep}
 .svcstage.on #services{animation-name:ss-group}
 .svcstage.on #services::after{animation-name:ss-thumb}
 @keyframes ss-hero{0%{opacity:1;translate:0 0}10.6%,100%{opacity:0;translate:0 -30vh}}
 @keyframes ss-card{0%{translate:0 20vh;scale:var(--s0)}18.2%,100%{translate:0 0;scale:1}}   /* from a small picture low on the screen (centre at 74vh, 46vh tall) to its full size (80vh tall, centre at --cy 54vh) */
 @keyframes ss-wave1{0%{translate:0 0}100%{translate:0 -40vh}}
 @keyframes ss-wave2{0%{translate:0 70vh}100%{translate:0 -25vh}}
-@keyframes ss-glass{
-  0%,13.6%{opacity:0;scale:.9;-webkit-backdrop-filter:blur(0) saturate(100%) brightness(1);backdrop-filter:blur(0) saturate(100%) brightness(1)}
-  28.8%,100%{opacity:1;scale:1;-webkit-backdrop-filter:blur(4px) saturate(150%) brightness(.78);backdrop-filter:blur(4px) saturate(150%) brightness(.78)}}
-@keyframes ss-sweep{0%,13.6%{background-position:130% 0}31%,100%{background-position:-30% 0}}
+@keyframes ss-glass{0%,13.6%{opacity:0;scale:.9}28.8%,100%{opacity:1;scale:1}}
 @keyframes ss-group{0%,24%{opacity:0}30%,100%{opacity:1}}
 @keyframes ss-thumb{0%,48.5%{translate:0 0}54.5%,69.7%{translate:0 10vh}75.8%,100%{translate:0 20vh}}
 
@@ -129,52 +123,52 @@
 
 /* ===== 4. CASE FILE =====
    plain: an industry list on the left, one case on the right, click or arrow keys to switch (the tabs) */
-.casefile{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,64px);align-items:stretch}
-.cf-tabs{display:grid;gap:6px;align-content:start;position:relative}
-.cf-panels{display:grid;align-content:start;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(24px,4vw,52px);position:relative}
+.casefile{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--col-gap);align-items:stretch}
+.cf-tabs{display:grid;gap:var(--space-2);align-content:start;position:relative}
+.cf-panels{display:grid;align-content:start;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(var(--space-6),4vw,52px);position:relative}
 .cf-panel{grid-area:1/1}
-.cf-panel dl{margin:clamp(24px,3vw,40px) 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:0;row-gap:22px;align-items:start}
-.cf-panel dt{font:500 22px/1.5 var(--serif);color:var(--ink);min-width:7.5ch;padding-right:clamp(24px,4vw,64px)}
-.cf-panel .svc-l{display:inline-flex;margin:0;padding:6px 14px;border-radius:var(--pill);background:var(--tint);border:1px solid var(--line);color:var(--sky);font:600 var(--t-small)/1.2 var(--sans)}
+.cf-panel dl{margin:clamp(var(--space-6),3vw,var(--space-10)) 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:0;row-gap:var(--space-6);align-items:start}
+.cf-panel dt{font:500 22px/1.5 var(--serif);color:var(--ink);min-width:7.5ch;padding-right:clamp(var(--space-6),4vw,64px)}
+.cf-panel .svc-l{display:inline-flex;margin:0;padding:var(--space-2) var(--space-4);border-radius:var(--pill);background:var(--tint);border:1px solid var(--line);color:var(--sky);font:600 var(--t-small)/1.3 var(--sans)}
 .cf-panel dd{margin:0;font:400 var(--t-body)/1.65 var(--text);color:var(--soft);max-width:60ch}
-.cf-panel dt:last-of-type,.cf-panel dd:last-of-type{padding-top:22px;border-top:1px solid var(--line)}
+.cf-panel dt:last-of-type,.cf-panel dd:last-of-type{padding-top:var(--space-6);border-top:1px solid var(--line)}
 .cf-panel dt:last-of-type{color:var(--cyan)}
-.cf-panel dd:last-of-type{color:#fff}
+.cf-panel dd:last-of-type{color:var(--paper)}
 @media(max-width:860px){
-.casefile{grid-template-columns:1fr;gap:20px}
-.cf-tabs{display:flex;position:static;overflow-x:auto;scroll-snap-type:x proximity;gap:8px;margin-inline:calc(var(--gutter) * -1);padding:2px var(--gutter) 6px;scrollbar-width:none}
+.casefile{grid-template-columns:minmax(0,1fr);gap:var(--space-5)}
+.cf-tabs{display:flex;position:static;overflow-x:auto;scroll-snap-type:x proximity;gap:var(--space-2);margin-inline:calc(var(--gutter) * -1);padding:2px var(--gutter) var(--space-2);scrollbar-width:none}
 .cf-tabs::-webkit-scrollbar{display:none}
-.cf-tab{flex:none;scroll-snap-align:start;border-radius:var(--pill);border-color:var(--line);padding:12px 20px;min-height:44px}
-.cf-panel dl{grid-template-columns:1fr;row-gap:6px}
-.cf-panel dd{margin-bottom:14px}
+.cf-tab{flex:none;scroll-snap-align:start;border-radius:var(--pill);border-color:var(--line);padding:var(--space-3) var(--space-5);min-height:44px}
+.cf-panel dl{grid-template-columns:minmax(0,1fr);row-gap:var(--space-2)}
+.cf-panel dd{margin-bottom:var(--space-4)}
 .cf-panel dt:last-of-type,.cf-panel dd:last-of-type{padding-top:0;border-top:0}
-.cf-panel dt:last-of-type{padding-top:16px;border-top:1px solid var(--line);padding-right:0}
+.cf-panel dt:last-of-type{padding-top:var(--space-4);border-top:1px solid var(--line);padding-right:0}
 }
 
 /* pinned: the section is a tall track (one screen plus 70vh per case). The stage holds the heading and the case file; the scrollbar
    moves the cases. Panels share one grid cell, so the box never changes height. Each case owns a window that starts 12vh before its
    slot: 24 in (rises from below), held, 24 out (leaves upward) while the next one rises. The first starts shown, the last stays. */
 #cases.on{height:calc(100vh + var(--n,6) * 70vh);padding:0}
-#cases.on .cs-stage{position:sticky;top:0;height:100vh;overflow:clip;padding:max(13vh,104px) var(--gutter) calc(var(--r-xl) * .5)}
-#cases.on .cs-stage .wrap{height:100%;display:flex;flex-direction:column;gap:clamp(16px,3.2vh,36px)}
+#cases.on .cs-stage{position:sticky;top:0;height:100vh;overflow:clip;padding:max(13vh,104px) var(--gutter) calc(var(--r-xl) + var(--space-8))}
+#cases.on .cs-stage .wrap{height:100%;display:flex;flex-direction:column;gap:clamp(var(--space-4),3.2vh,36px)}
 #cases.on .head{margin:0;flex:none}
 #cases.on .head h2{font-size:clamp(34px,min(3.9vw,6.4vh),56px)}
-#cases.on .head .lead{margin-top:10px;font-size:clamp(15px,.4vw + 11px,18px);max-width:70ch}
+#cases.on .head .lead{margin-top:var(--space-3);font-size:clamp(15px,.4vw + 11px,18px);max-width:70ch}
 #cases.on .casefile{flex:1;min-height:0}
-#cases.on .cf-tabs{align-content:center;padding-left:26px;gap:2px}
-#cases.on .cf-tab{padding:clamp(8px,1.6vh,16px) 18px}
+#cases.on .cf-tabs{align-content:center;padding-left:28px;gap:2px}
+#cases.on .cf-tab{padding:clamp(var(--space-2),1.6vh,var(--space-4)) var(--space-5)}
 #cases.on .cf-tab span{font-size:clamp(17px,min(1.2vw + 8px,2.6vh),26px)}
-#cases.on .cf-panels{align-content:center;padding:clamp(20px,3.6vh,48px) clamp(24px,3.4vw,52px)}
+#cases.on .cf-panels{align-content:center;padding:clamp(var(--space-5),3.6vh,var(--space-12)) clamp(var(--space-6),3.4vw,52px)}
 #cases.on .cf-panel{visibility:visible;opacity:0;transform:none;transition:none;pointer-events:none}
 #cases.on .cf-panel.on{pointer-events:auto}
-#cases.on .cf-panel dl{margin-top:clamp(16px,2.6vh,32px);row-gap:clamp(12px,2.2vh,24px)}
+#cases.on .cf-panel dl{margin-top:clamp(var(--space-4),2.6vh,var(--space-8));row-gap:clamp(var(--space-3),2.2vh,var(--space-6))}
 #cases.on .cf-panel dt{font-size:clamp(19px,.5vw + 14px,25px)}
 #cases.on .cf-panel dd{font-size:clamp(15px,.4vw + 12px,19px);line-height:1.6}
-#cases.on .cf-panel dt:last-of-type,#cases.on .cf-panel dd:last-of-type{padding-top:clamp(12px,2.2vh,24px)}
+#cases.on .cf-panel dt:last-of-type,#cases.on .cf-panel dd:last-of-type{padding-top:clamp(var(--space-3),2.2vh,var(--space-6))}
 /* a big serif number above each case. Drawn by CSS (counter), so it adds no words to the page and screen readers get an empty alt */
 #cases.on .cf-panels{counter-reset:cs}
 #cases.on .cf-panel{counter-increment:cs}
-#cases.on .cf-panel::before{content:counter(cs,decimal-leading-zero);content:counter(cs,decimal-leading-zero) / "";display:block;margin-bottom:clamp(10px,2vh,20px);font:italic 400 clamp(48px,8vh,84px)/1 var(--serif);color:rgba(76,198,242,.5)}
+#cases.on .cf-panel::before{content:counter(cs,decimal-leading-zero);content:counter(cs,decimal-leading-zero) / "";display:block;margin-bottom:clamp(var(--space-3),2vh,var(--space-5));font:400 clamp(48px,8vh,84px)/1 var(--serif);color:rgb(var(--rgb-cyan) / .5)}
 /* the rail line on the left of the list fills as you go */
 #cases.on .cf-tabs::before,#cases.on .cf-tabs::after{content:"";position:absolute;left:4px;top:8%;bottom:8%;width:3px;border-radius:2px}
 #cases.on .cf-tabs::before{background:var(--line)}
@@ -195,22 +189,22 @@
 @keyframes cf-mid{0%{opacity:0;translate:0 56px}28.6%,80%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -56px}}
 @keyframes cf-first{0%,76.7%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -56px}}
 @keyframes cf-last{from{opacity:0;translate:0 56px}to{opacity:1;translate:0 0}}
-@keyframes cf-tab-mid{0%,100%{background-color:transparent;color:var(--muted)}28.6%,80%{background-color:var(--band);color:#fff}}
-@keyframes cf-tab-first{0%,76.7%{background-color:var(--band);color:#fff}100%{background-color:transparent;color:var(--muted)}}
-@keyframes cf-tab-last{from{background-color:transparent;color:var(--muted)}to{background-color:var(--band);color:#fff}}
+@keyframes cf-tab-mid{0%,100%{background-color:transparent;color:var(--muted)}28.6%,80%{background-color:var(--band);color:var(--paper)}}
+@keyframes cf-tab-first{0%,76.7%{background-color:var(--band);color:var(--paper)}100%{background-color:transparent;color:var(--muted)}}
+@keyframes cf-tab-last{from{background-color:transparent;color:var(--muted)}to{background-color:var(--band);color:var(--paper)}}
 }
 
 /* ===== 5. THE REST OF THE PAGE ===== */
 /* client highlights: heading beside a normal-size paragraph, then the logo tile and the awards square on one row at the same height.
    Tile columns are the logo picture's own ratio (1.72 : 1) so neither picture is cropped. */
-[data-page=services] .highlights{grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-areas:"text text" "logos photo";gap:clamp(28px,4vw,56px) clamp(16px,2vw,24px);align-items:start}
-[data-page=services] .highlights>.stack{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,64px);align-items:start}
+[data-page=services] .highlights{grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-areas:"text text" "logos photo";gap:clamp(28px,4vw,56px) clamp(var(--space-4),2vw,var(--space-6));align-items:start}
+[data-page=services] .highlights>.stack{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--col-gap);align-items:start}
 [data-page=services] .highlights>.stack>*{margin:0}
 [data-page=services] .highlights .stack .lead{font-size:clamp(17px,.3vw + 15px,20px);line-height:1.6;max-width:42em;color:var(--soft)}
-[data-page=services] .highlights>.logos{mix-blend-mode:normal;isolation:isolate;align-self:stretch;contain:size;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(14px,2vw,28px)}
+[data-page=services] .highlights>.logos{mix-blend-mode:normal;isolation:isolate;align-self:stretch;contain:size;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(var(--space-4),2vw,28px)}
 [data-page=services] .highlights>.logos img{mix-blend-mode:screen;width:100%;height:100%;object-fit:contain}
 [data-page=services] .highlights>.photo{aspect-ratio:1;min-height:0}
-@media(max-width:820px){[data-page=services] .highlights{grid-template-columns:1fr;grid-template-areas:"text" "logos" "photo"}[data-page=services] .highlights>.stack{grid-template-columns:1fr}[data-page=services] .highlights>.logos{align-self:auto;contain:none}[data-page=services] .highlights>.logos img{height:auto}[data-page=services] .highlights>.photo{max-width:none}}
+@media(max-width:820px){[data-page=services] .highlights{grid-template-columns:minmax(0,1fr);grid-template-areas:"text" "logos" "photo"}[data-page=services] .highlights>.stack{grid-template-columns:minmax(0,1fr)}[data-page=services] .highlights>.logos{align-self:auto;contain:none}[data-page=services] .highlights>.logos img{height:auto}[data-page=services] .highlights>.photo{max-width:none}}
 
 /* Wispr-style motion for what follows the stages, all scroll-linked and reversible (no script except the word split):
    the awards tile and the logo tile drift at their own speeds, the statement lights up word by word as it crosses the screen,
@@ -228,21 +222,21 @@
 }}
 
 /* closing band: campus photo under a navy wash */
-[data-page=services] .navyband{background:linear-gradient(90deg,rgba(11,26,45,.95) 10%,rgba(20,56,95,.82) 55%,rgba(20,56,95,.55)),url(../img/campus.webp) center 64%/cover no-repeat;padding-block:clamp(96px,13vw,200px)}
+[data-page=services] .navyband{background:linear-gradient(90deg,rgb(var(--rgb-deep) / .95) 10%,rgb(var(--rgb-navy) / .82) 55%,rgb(var(--rgb-navy) / .55)),url(../img/campus.webp) center 64%/cover no-repeat;padding-block:clamp(96px,13vw,200px)}
 [data-page=services] .split.cta{align-items:end}
 
 /* ===== 6. STATES ===== */
-.cf-tab{appearance:none;display:grid;gap:2px;text-align:left;font:inherit;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:var(--r-md);padding:16px 20px;cursor:pointer;
-  transition:background-color .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease),transform .25s var(--ease)}
+.cf-tab{appearance:none;display:grid;gap:2px;text-align:left;font:inherit;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:var(--r-md);padding:var(--space-4) var(--space-5);cursor:pointer;
+  transition:background-color var(--dur-fast) var(--ease-standard),color var(--dur-fast) var(--ease-standard),border-color var(--dur-fast) var(--ease-standard)}
 .cf-tab span{font:500 clamp(20px,1.2vw + 11px,26px)/1.2 var(--serif);color:inherit}
 .cf-tab:hover{background:var(--card);color:var(--ink)}
-.cf-tab[aria-selected=true]{background:var(--band);color:#fff}
+.cf-tab[aria-selected=true]{background:var(--band);color:var(--paper)}
 .cf-tab:focus-visible,.cf-panel:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .cf-tab:active{transform:scale(.985)}
 .cf-panel{visibility:hidden;opacity:0;transform:translateY(10px);transition:opacity .3s var(--ease),transform .5s var(--ease),visibility 0s .3s}
 .cf-panel.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}
-[data-page=services] .navyband .btn.ghost{background:rgba(11,26,45,.6);border-color:#fff;color:#fff}   /* a ghost button over a photo needs its own backdrop */
-[data-page=services] .navyband .btn.ghost:hover{background:#fff;color:var(--navy)}
+[data-page=services] .navyband .btn.ghost{background:rgb(var(--rgb-deep) / .6);border-color:var(--paper);color:var(--paper)}   /* a ghost button over a photo needs its own backdrop */
+[data-page=services] .navyband .btn.ghost:hover{background:var(--paper);color:var(--navy)}
 /* pinned, the scroll position decides which case is lit, so the hover and selected tints must not fight the scrubbed one */
 #cases.on .cf-tab{transition:none}
 #cases.on .cf-tab:hover{background-color:var(--card)}

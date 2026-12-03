@@ -224,3 +224,111 @@ $$("[data-carousel]").forEach((sc, i) => {
   }
 });
 }
+
+/* 7. one screen per scroll. On a wide screen with a mouse or trackpad, every scroll gesture (a wheel notch, a trackpad swipe, PageDown, Space, the arrow keys)
+   moves to the NEXT snap point, whatever section it is in, and the rest of that gesture's momentum is swallowed so it moves exactly one.
+   CSS scroll-snap alone cannot promise that: a small flick snaps back to where it started. Snap points are the top of every section and then every
+   screen-height inside a taller one, so the pinned sequences (home photo card, story cards, Services, case file, About roles) stop at each phase
+   and nothing is skipped or out of reach. Points are rebuilt whenever the page height changes (team and story cards are built by site.js).
+   Not on phones or tablets, not under reduced motion; window.__aceNoSnap switches it off (the layout tests use that). The scrollbar, links and
+   find-in-page still move the page freely. */
+{
+  const root = document.documentElement;
+  const wide = matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)");
+  let pts = [], timer = 0, busy = false, lastWheel = 0, endTimer = 0;
+  const on = () => wide.matches && !window.__aceNoSnap;
+  // Stops inside the pinned sequences are picked by phase (a stop is a moment where the picture is complete), in vh after the section's top.
+  const STAGE = {
+    scrolly: (T, s, vh) => { const w = s.querySelector(".clients .wrap"); return [T, T + vh, w ? Math.round(w.getBoundingClientRect().top + scrollY - vh * .14) : T + vh * 1.9]; },
+    storystage: (T, s, vh) => [0, 100, 200].map(k => T + k * vh / 100),
+    svcstage: (T, s, vh) => [0, 66, 138, 208, 300].map(k => T + k * vh / 100),
+    cases: (T, s, vh) => { const n = s.querySelectorAll(".cf-panel").length || 6, a = [0]; for (let i = 1; i < n - 1; i++) a.push(70 * i + 28); a.push(70 * (n - 1) + 20); return a.map(k => T + k * vh / 100); },
+    run: (T, s, vh) => [0, 128, 230].map(k => T + k * vh / 100)
+  };
+  const BLOCKS = ".wrap > *, .group, .time > li, .cards > *, .steps > li, .ladder > *";
+  const build = () => {
+    pts = [];
+    if (!on()) { root.classList.remove("snap"); return; }
+    const vh = innerHeight, max = Math.max(0, root.scrollHeight - vh), stops = [], blocks = [];
+    document.querySelectorAll("main>section, .foot").forEach(s => {
+      const r = s.getBoundingClientRect(), T = getComputedStyle(s).position === "sticky" ? 0 : Math.round(r.top + scrollY);
+      const f = s.classList.contains("on") && STAGE[s.id];
+      if (f) f(T, s, vh).forEach(y => stops.push({ y: Math.round(y), hard: true }));
+      else {
+        // a section of Team groups opens where the first group's title has folded into the menu pill, not part-way through the fold
+        const g = s.querySelector(".group .ghead h2"), gy = g ? Math.round(g.closest(".ghead").getBoundingClientRect().top + scrollY + g.offsetTop + g.offsetHeight / 2 - 140) : 0;
+        stops.push({ y: g && Math.abs(gy - T) < vh * .3 ? gy : T, hard: false });
+        s.querySelectorAll(BLOCKS).forEach(el => {
+          if (el.closest("[aria-hidden=true]")) return;
+          const h = el.matches(".group") && el.querySelector(".ghead h2");
+          // a Team group: stop where its title has folded into the menu pill (title centre 140px from the top) with the portraits fully in view
+          if (h) { const hd = h.closest(".ghead"); blocks.push(Math.round(hd.getBoundingClientRect().top + scrollY + h.offsetTop + h.offsetHeight / 2 - 140)); }
+          else if (!el.matches(".wrap > .group")) blocks.push(Math.round(el.getBoundingClientRect().top + scrollY) - 112);   // a block's top, clear of the menu bar
+        });
+      }
+    });
+    // clean list: sorted, inside the page, no two within a tenth of a screen
+    const base = []; stops.sort((a, b) => a.y - b.y).forEach(o => { o.y = Math.max(0, Math.min(o.y, max)); const l = base[base.length - 1]; if (!l || o.y - l.y > vh * .12) base.push(o); });
+    if (!base.length || base[base.length - 1].y < max - vh * .12) base.push({ y: max, hard: false });
+    // fill any gap taller than a screen with equal steps, each nudged to the nearest block top
+    const out = [];
+    base.forEach((o, i) => {
+      out.push(o.y); const nx = base[i + 1]; if (!nx || o.hard) return;
+      const gap = nx.y - o.y, n = Math.ceil(gap / vh - .02); let prev = o.y;
+      for (let k = 1; k < n; k++) {
+        const ideal = o.y + gap * k / n; let c = ideal, best = vh * .22;
+        blocks.forEach(y => { const d = Math.abs(y - ideal); if (d < best && y - prev <= vh && nx.y - y <= (n - k) * vh + vh * .05) { best = d; c = y; } });
+        out.push(Math.round(c)); prev = Math.round(c);
+      }
+    });
+    pts = [...new Set(out)].sort((a, b) => a - b);
+    root.dataset.snapPoints = pts.join(",");
+    root.classList.add("snap");
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(build, 160); };
+  // one move: glide to the next point with our own frame-by-frame animation (the browser's built-in smooth scroll can stop part-way, ours always lands exactly);
+  // busy until it has landed AND the wheel has been quiet for 130ms, which swallows trackpad momentum
+  let raf = 0;
+  const release = () => { clearTimeout(endTimer); endTimer = setTimeout(() => { if (performance.now() - lastWheel < 130) release(); else busy = false; }, 160); };
+  const glide = to => {
+    cancelAnimationFrame(raf); busy = true; clearTimeout(endTimer);
+    const from = scrollY, dist = to - from, dur = Math.min(1000, Math.max(520, Math.abs(dist) * .55)), t0 = performance.now();
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // ease in and out
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur);
+      scrollTo({ top: t < 1 ? from + dist * ease(t) : to, behavior: "instant" });   // "instant" beats the page's scroll-behavior:smooth
+      if (t < 1) raf = requestAnimationFrame(step); else release();
+    };
+    raf = requestAnimationFrame(step);
+  };
+  const go = dir => {
+    const y = Math.round(scrollY), next = dir > 0 ? pts.find(p => p > y + 4) : [...pts].reverse().find(p => p < y - 4);
+    if (next === undefined) return false;
+    glide(next); return true;
+  };
+  addEventListener("pointerdown", () => { cancelAnimationFrame(raf); if (busy) { busy = false; clearTimeout(endTimer); } });   // grabbing the scrollbar or touching hands control back
+  addEventListener("wheel", e => {
+    if (!on() || !pts.length || e.ctrlKey || e.metaKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    const now = performance.now(); const quiet = now - lastWheel > 130; lastWheel = now;
+    e.preventDefault();
+    if (busy || !e.deltaY) return;
+    if (!quiet && Math.abs(e.deltaY) < 4) return;
+    go(e.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+  addEventListener("keydown", e => {
+    if (!on() || !pts.length || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target; if (t !== document.body && t !== root) return;   // never steal keys from a focused control (tabs, links, buttons)
+    const k = e.key; let dir = 0;
+    if (k === "PageDown" || k === "ArrowDown" || (k === " " && !e.shiftKey)) dir = 1;
+    else if (k === "PageUp" || k === "ArrowUp" || (k === " " && e.shiftKey)) dir = -1;
+    else if (k === "Home") { e.preventDefault(); if (!busy) glide(0); return; }
+    else if (k === "End") { e.preventDefault(); if (!busy) glide(pts[pts.length - 1]); return; }
+    if (!dir) return;
+    e.preventDefault(); if (!busy) go(dir);
+  });
+  new ResizeObserver(later).observe(document.body);
+  addEventListener("resize", later); addEventListener("load", later);
+  wide.addEventListener("change", later);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  build();
+}
