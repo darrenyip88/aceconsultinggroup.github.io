@@ -38,20 +38,20 @@ typography:
     lineHeight: 1.15
     letterSpacing: "-0.01em"
   body:
-    fontFamily: "'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontFamily: "Jost, Futura, 'Century Gothic', system-ui, sans-serif"
     fontSize: "17px"
     fontWeight: 400
     lineHeight: 1.65
     letterSpacing: "0.005em"
   lead:
-    fontFamily: "'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontFamily: "Jost, Futura, 'Century Gothic', system-ui, sans-serif"
     fontSize: "clamp(18px, 1.2vw + 9px, 22px)"
     fontWeight: 400
     lineHeight: 1.55
   label:
-    fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontFamily: "'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif"
     fontSize: "15px"
-    fontWeight: 600
+    fontWeight: 500
     lineHeight: 1.3
 rounded:
   inner: "4px"
@@ -139,7 +139,7 @@ components:
 
 The site looks like the University of Waterloo's glass buildings after the lights come on: a deep navy ground, blue-tinted photography, one cyan accent and calm serif headlines. Nothing shouts. Each screen carries one idea at a large size, and the page is built from rounded navy panels that slide up over each other as you scroll. Real people and real places do the persuading, so photographs of the team, the campus and alumni carry the colour and the chrome stays quiet.
 
-The mood is exact and a little warm: a student club that takes client work seriously. Headlines are roman Newsreader at one weight and one colour, text is DM Sans, and the only bright thing on a screen is cyan, used for the current page and the action that matters. Photos that sit behind text are pulled into the same world with a grey-to-blue treatment, so a campus building, an alumni portrait background and a team photo all read as one family.
+The mood is exact and a little warm: a student club that takes client work seriously. Headlines are roman Newsreader at one weight and one colour, paragraphs are Jost, labels are DM Sans, and the only bright thing on a screen is cyan, used for the current page and the action that matters. Photos that sit behind text are pulled into the same world with a grey-to-blue treatment, so a campus building, an alumni portrait background and a team photo all read as one family.
 
 The system is dark only, on purpose. It holds up on a phone, with scripts off and under reduced motion; the pinned scroll sequences above 900px are an enhancement, never a requirement for reading.
 
@@ -184,10 +184,10 @@ A navy-dominant palette with a single bright accent. Every colour comes from one
 ## Typography
 
 **Display Font:** Newsreader (with Georgia, Times New Roman, serif)
-**Body Font:** DM Sans (with system-ui, -apple-system, Segoe UI, sans-serif)
-**Label Font:** Figtree (buttons and small labels, with the same sans fallbacks)
+**Body Font:** Jost, 400 (with Futura, Century Gothic, system-ui, sans-serif). A free Futura look-alike, standing in for Futura Std Book (paid), which Darren asked for on 2026-12-06
+**Label Font:** DM Sans (menu, buttons, tags, labels and footer, with system-ui, -apple-system, Segoe UI, sans-serif)
 
-**Character:** a quiet editorial serif over a plain humanist sans. The serif gives headings weight without volume; DM Sans keeps paragraphs easy. All three are open-licence and self-hosted. The nav uses DM Sans to match the bar it was measured from.
+**Character:** a quiet editorial serif over a plain humanist sans. The serif gives headings weight without volume; Jost gives paragraphs a geometric Futura voice. All three are open-licence and self-hosted. The nav uses DM Sans to match the bar it was measured from.
 
 ### Hierarchy
 - **Display** (400, `clamp(42px, 7vw, 96px)`, 1.02, -0.025em): page and hero headlines. Never above 96px.
@@ -195,7 +195,7 @@ A navy-dominant palette with a single bright accent. Every colour comes from one
 - **Title** (500, `clamp(22px, 1.4vw + 13px, 30px)`, 1.15): card and role headings.
 - **Lead** (400, `clamp(18px, 1.2vw + 9px, 22px)`, 1.55, max 56ch): the sentence under a heading.
 - **Body** (400, 17px, 1.65, 45 to 75ch): paragraphs.
-- **Label** (600, 15px Figtree): buttons, chips and tag text; tags are 13px/600.
+- **Label** (500, 15px DM Sans): buttons, chips and tag text; tags are 13px/500.
 
 ### Named Rules
 **The Roman Headline Rule.** Headings are one weight and one colour. No italic word, no accent word, no gradient text.
@@ -240,8 +240,8 @@ The recurring silhouette is the ACE mark: squares and one long arc. The arc is d
 
 ### Buttons
 - **Shape:** full pill, 52px tall, 28px side padding, a small chevron that nudges forward on hover.
-- **Menu bar Contact us:** hollow, copied from Wealthsimple's hollow nav pill: transparent, a 1px outline in Ink, 44px tall, 12px by 16px padding, fully round, DM Sans 15px/500 with .07px tracking. Hover adds a 10% Ink tint over .35s on `cubic-bezier(.241, .969, .635, .997)`; it never fills solid.
-- **Primary:** Signal Blue fill (#2a6099), Paper text, 2px border in the same blue, Figtree 600/17px.
+- **Menu bar Contact us:** hollow, copied from Wealthsimple's hollow nav pill: transparent, a 1px outline in Ink, 44px tall, 12px by 16px padding, 4px corners like every other button (was fully round until 2026-12-06), DM Sans 15px/500 with .07px tracking. Hover adds a 10% Ink tint over .35s on `cubic-bezier(.241, .969, .635, .997)`; it never fills solid.
+- **Primary:** Signal Blue fill (#2a6099), Paper text, 2px border in the same blue, DM Sans 500/17px.
 - **Hover / Focus:** hover turns the fill transparent, text to Ink, lifts 2px; press scales to .97; keyboard focus is a 3px cyan outline with a 3px offset.
 - **Ghost:** transparent with an Ink border; fills with Signal Blue on hover.
 - **On a photo band:** a Paper fill with navy text (the door panel) or a ghost with a Paper border.

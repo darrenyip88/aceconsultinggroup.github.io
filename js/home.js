@@ -73,7 +73,7 @@ if (!reduced && hasIO) {
     requestAnimationFrame(tick);
   };
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !inPinned(e.target)) { run(e.target); io.unobserve(e.target); } }), { threshold: .6 });
-  $$(".stats b,.fig-tile b").forEach(el => {
+  $$(".stats b").forEach(el => {
     el.dataset.final = el.textContent.trim();
     const m = el.dataset.final.match(/^(\D*)(\d[\d,]*)(.*)$/); if (!m) return;
     el.textContent = m[1] + "0" + m[3]; io.observe(el);
@@ -102,20 +102,6 @@ if (stage && !reduced && hasIO) {
   addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue); mqPin.addEventListener("change", queue);
   check();
 }
-
-/* 3e. services page, client highlights: split a [data-wordlit] paragraph into words (spans around each word, the spaces stay plain text, so the
-   words read exactly as before). CSS lights each word as it crosses the screen (css/services.css .lw). Not under reduced motion. */
-if (!reduced && window.CSS && CSS.supports("animation-timeline", "view()")) {
-  $$("[data-wordlit]").forEach(el => {
-    const walk = node => { [...node.childNodes].forEach(n => {
-      if (n.nodeType === 3) { const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) f.append(t); else { const w = document.createElement("span"); w.className = "lw"; w.textContent = t; f.append(w); } }); n.replaceWith(f); }
-      else if (n.nodeType === 1) walk(n); }); };
-    walk(el);
-    // inline words all read the paragraph's scroll progress, so each gets its own slot (--k, 0 for the first word to 1 for the last) and lights in reading order
-    const ws = $$(".lw", el); ws.forEach((w, i) => w.style.setProperty("--k", (ws.length > 1 ? i / (ws.length - 1) : 0).toFixed(3)));
-  });
-}
-
 
 /* 3h. home alumni stories: the three cards fly up once (CSS, on the clock) when their row is a third of the way up the screen,
    not the moment it peeks in at the bottom, so you actually see them land. CSS hides them only in the staged layout (.on); otherwise they are just there. */

@@ -85,16 +85,16 @@ if (all) {
 const art = document.getElementById("article");
 const linkify = t => t.replace(/https?:\/\/[^\s<]+[^\s<.,)]/g, u => `<a href="${u}">${u}</a>`);
 const more = s => { const i = STORIES.indexOf(s), nx = STORIES[i + 1] || STORIES[0];
-  return `<nav class="next"><span>Next story</span><a href="story.html#${esc(nx.slug)}">${esc(nx.author)}: ${esc(nx.title)} →</a></nav>`; };
+  return `<nav class="next"><span>Next story</span><a href="story.html#${esc(nx.slug)}">${esc(nx.author)}: ${esc(nx.title)}</a></nav>`; };
 if (art) {
   const show = () => {
     const want = location.hash.slice(1), found = STORIES.find(x => x.slug === want);
     if (want && !found) { location.replace("alumni.html#stories"); return; }   // a link to a story that does not exist goes to the list, not to a different story
     const s = found || STORIES[0];
     document.title = s.title + " | ACE Consulting Group";
-    art.innerHTML = `<a class="back" href="alumni.html#stories">← All alumni stories</a>
+    art.innerHTML = `<a class="back" href="alumni.html#stories">All alumni stories</a>
       <div class="tags">${s.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
-      <h1 style="margin-top:14px">${esc(s.title)}</h1>
+      <h1>${esc(s.title)}</h1>
       <p class="lead" style="margin-top:12px">By ${esc(s.author)} · ${fmtDate(s.date)}</p>
       <div class="cover">${cover(s)}</div>
       <aside class="author"><h2>About ${esc(s.author.split(" ")[0])}</h2><dl>
@@ -130,7 +130,7 @@ if (teamEl) {
 /* services and cases */
 const svcEl = document.getElementById("services");
 if (svcEl) svcEl.innerHTML = SERVICES.map((s, i) => `<article id="${s.id}">
-  <h2>${esc(s.name)}</h2><p>${esc(s.text)}</p>${svcEl.dataset.link ? `<a href="services.html#cases">See our case studies →</a>` : ""}</article>`).join("");
+  <h2>${esc(s.name)}</h2><p>${esc(s.text)}</p>${svcEl.dataset.link ? `<a href="services.html#cases">See our case studies</a>` : ""}</article>`).join("");
 
 const casesEl = document.getElementById("caseList");
 if (casesEl) {
