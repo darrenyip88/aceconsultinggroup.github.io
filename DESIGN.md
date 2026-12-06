@@ -240,7 +240,7 @@ The recurring silhouette is the ACE mark: squares and one long arc. The arc is d
 
 ### Buttons
 - **Shape:** full pill, 52px tall, 28px side padding, a small chevron that nudges forward on hover.
-- **Menu bar Contact us:** hollow, copied from Wealthsimple's hollow nav pill: transparent, a 1px outline in Ink, 44px tall, 12px by 16px padding, 4px corners like every other button (was fully round until 2026-12-06), DM Sans 15px/500 with .07px tracking. Hover adds a 10% Ink tint over .35s on `cubic-bezier(.241, .969, .635, .997)`; it never fills solid.
+- **Menu bar Contact us:** hollow, copied from Wealthsimple's hollow nav pill: transparent, a 1px outline in Ink, 44px tall, 12px by 16px padding, fully round like Wealthsimple's, the one rounded button on the site (every other button is square-cornered since 2026-12-06), DM Sans 15px/500 with .07px tracking. Hover adds a 10% Ink tint over .35s on `cubic-bezier(.241, .969, .635, .997)`; it never fills solid.
 - **Primary:** Signal Blue fill (#2a6099), Paper text, 2px border in the same blue, DM Sans 500/17px.
 - **Hover / Focus:** hover turns the fill transparent, text to Ink, lifts 2px; press scales to .97; keyboard focus is a 3px cyan outline with a 3px offset.
 - **Ghost:** transparent with an Ink border; fills with Signal Blue on hover.

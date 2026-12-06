@@ -129,7 +129,7 @@
 .casefile{grid-template-columns:minmax(0,1fr)}
 .cf-tabs{display:flex;overflow-x:auto;border:0;gap:8px;margin-inline:calc(var(--gutter) * -1);padding:2px var(--gutter) 8px;scrollbar-width:none}
 .cf-tabs::-webkit-scrollbar{display:none}
-.cf-tab{flex:none;border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 16px;min-height:44px;font-size:15px}
+.cf-tab{flex:none;border:1px solid var(--line);border-radius:0;padding:12px 16px;min-height:44px;font-size:15px}
 .cf-tab[aria-selected=true]{border-color:var(--ink)}
 .cf-panel dl{grid-template-columns:minmax(0,1fr);gap:6px}
 .cf-panel dd{margin-bottom:12px}
